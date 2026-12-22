@@ -10,6 +10,7 @@ rules_version = '2';
 //   users/{uid}/characters/{cid}      their own characters, private to them (and the admin). A character can only be
 //                                     created in the same write that spends one buddy from the wallet for it. The video
 //                                     link can never be changed afterwards (a new video is a new, paid character).
+//   users/{uid}/robot/main            their RAVEN-1 garage build (head, torso, arms, legs part ids). Owner only.
 //   users/{uid}/favorites/{fid}       creators they starred. Owner only.
 //   buddies/{id}                      the shared collection's settings (hidden, creator link). Everyone reads, admin writes.
 //   config/site                       featured buddy and test-payment switch. Everyone reads, admin writes.
@@ -61,6 +62,16 @@ service cloud.firestore {
       return v is string && v.size() <= 140;
     }
 
+    function robotOk(d) {
+      return d.keys().hasOnly(['head', 'torso', 'arms', 'legs', 'updatedAt'])
+        && d.keys().hasAll(['head', 'torso', 'arms', 'legs', 'updatedAt'])
+        && d.head is string && d.head.matches('h-[a-z]{2,8}')
+        && d.torso is string && d.torso.matches('t-[a-z]{2,8}')
+        && d.arms is string && d.arms.matches('a-[a-z]{2,8}')
+        && d.legs is string && d.legs.matches('l-[a-z]{2,8}')
+        && d.updatedAt == request.time;
+    }
+
     // ---- profile ----------------------------------------------------------------------------------------------------
 
     match /users/{uid} {
@@ -82,6 +93,17 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
 
       allow delete: if false;
+
+      // ---- robot build ----------------------------------------------------------------------------------------------
+      // The parts chosen in the RAVEN-1 garage (screen-buddy-starter/web/js/rr-parts.js). Owner only. The part ids must look
+      // like real ids for their slot; the power budget is checked by the game today and must be checked by the server
+      // before any online match uses a saved build.
+
+      match /robot/{doc} {
+        allow read: if isSelf(uid);
+        allow create, update: if isSelf(uid) && doc == 'main' && robotOk(request.resource.data);
+        allow delete: if false;
+      }
 
       // ---- wallet ---------------------------------------------------------------------------------------------------
 

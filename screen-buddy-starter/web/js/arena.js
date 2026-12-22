@@ -1,7 +1,8 @@
 // RAVEN-1 Arena: Power Stone style free-roam brawler on one screen. The camera zooms to keep every robot in view.
 // Offline for now: you against 1 to 3 bots. The same build and parts system will drive the online lobby.
 import { rad, clamp, poseAt, drawRobot, newHealth, PARTS as BODY, sfx } from './rr-common.js';
-import { SLOTS, SLOT_NAME, BUDGET, PARTS, byId, inSlot, cost, stats, bars, randomBuild, loadBuild, saveBuild } from './rr-parts.js';
+import { SLOTS, SLOT_NAME, BUDGET, PARTS, byId, inSlot, cost, stats, bars, randomBuild, loadBuild, saveBuild, valid } from './rr-parts.js';
+import { cloud, onUser, askSignIn } from './cloud.js';
 
 const cv = document.getElementById('arena'), ctx = cv.getContext('2d'), W = 960, H = 560;
 const BW = 1300, BH = 900, TILT = .72, ROBOT_K = .66, SC = 1.55;
@@ -261,9 +262,30 @@ function draw() {
 
 // ---------- garage ----------
 const gEl = document.getElementById('garage');
+// ---- saved robot: signed-in players keep their build at users/{uid}/robot/main (rules: /firestore.rules)
+let acct = { user: null, note: 'Sign in with Google to keep your robot on every device.', ok: false }, saveTimer = 0;
+async function saveCloud() {
+  if (!acct.user) return;
+  try { const c = await cloud(); await c.F.setDoc(c.F.doc(c.db, 'users', acct.user.uid, 'robot', 'main'), { head: build.head, torso: build.torso, arms: build.arms, legs: build.legs, updatedAt: c.F.serverTimestamp() }); acct.note = 'Robot saved to your profile.'; acct.ok = true; }
+  catch (e) { console.warn('Arena: could not save the robot', e); acct.note = 'Could not save to your profile just now. Your build is kept on this device.'; acct.ok = false; }
+  renderGarage();
+}
+const queueSave = () => { if (!acct.user) return; clearTimeout(saveTimer); saveTimer = setTimeout(saveCloud, 700); };
+onUser(async u => {
+  acct.user = u;
+  if (!u) { acct.note = 'Sign in with Google to keep your robot on every device.'; acct.ok = false; renderGarage(); return; }
+  acct.note = 'Loading your robot...'; acct.ok = false; renderGarage();
+  try {
+    const c = await cloud(), snap = await c.F.getDoc(c.F.doc(c.db, 'users', u.uid, 'robot', 'main'));
+    if (snap.exists()) { const d = snap.data(), b = { head: d.head, torso: d.torso, arms: d.arms, legs: d.legs }; if (valid(b)) { build = b; saveBuild(build); acct.note = 'Your saved robot is loaded.'; acct.ok = true; renderGarage(); return; } }
+    await saveCloud();
+  } catch (e) { console.warn('Arena: could not load the robot', e); acct.note = 'Could not reach your profile just now. Playing with the build on this device.'; renderGarage(); }
+});
+
 function renderGarage() {
   const c = cost(build), st = stats(build), left = BUDGET - c;
-  gEl.innerHTML = `<div class="gar-head"><div><span class="mono">Chassis power</span><b>${c} / ${BUDGET}</b></div><div class="pw"><i style="width:${Math.min(100, c / BUDGET * 100)}%"></i></div><span class="mono">${left} left</span></div>
+  gEl.innerHTML = `<p class="gar-note${acct.ok ? ' ok' : ''}"><span>${acct.user ? (acct.user.displayName || 'Signed in') + ': ' : ''}${acct.note}</span>${acct.user ? '' : '<button type="button" class="btn small" data-signin="1">Sign in with Google</button>'}</p>`
+  gEl.innerHTML += `<div class="gar-head"><div><span class="mono">Chassis power</span><b>${c} / ${BUDGET}</b></div><div class="pw"><i style="width:${Math.min(100, c / BUDGET * 100)}%"></i></div><span class="mono">${left} left</span></div>
   <div class="gar-body"><div class="gar-slots">${SLOTS.map(s => `<fieldset><legend class="mono">${SLOT_NAME[s]}</legend>${inSlot(s).map(p => {
     const cur = build[s] === p.id, can = cur || c - byId[build[s]].cost + p.cost <= BUDGET;
     return `<button type="button" class="part${cur ? ' on' : ''}${can ? '' : ' no'}" data-s="${s}" data-p="${p.id}" ${can ? '' : 'aria-disabled="true"'}><b>${p.name}</b><em>${p.cost}</em><small>${p.desc}</small></button>`;
@@ -274,7 +296,8 @@ function renderGarage() {
 }
 gEl.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.p) { if (b.getAttribute('aria-disabled')) { sfx.alarm(); return; } build = { ...build, [b.dataset.s]: b.dataset.p }; saveBuild(build); sfx.blip(); }
+  if (b.dataset.p) { if (b.getAttribute('aria-disabled')) { sfx.alarm(); return; } build = { ...build, [b.dataset.s]: b.dataset.p }; saveBuild(build); queueSave(); sfx.blip(); }
+  if (b.dataset.signin) { askSignIn(); return; }
   if (b.dataset.b) A.bots = +b.dataset.b; renderGarage();
 });
 renderGarage();

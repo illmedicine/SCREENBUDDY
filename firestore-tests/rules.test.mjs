@@ -235,3 +235,30 @@ test('jobs: only the admin adds a buddy job; catalog is public to read, worker-o
   await assertSucceeds(getDoc(doc(anon(), 'catalog', 'any-buddy')));
   await assertFails(setDoc(doc(admin(), 'catalog', 'any-buddy'), { name: 'x' }));
 });
+
+// ---- RAVEN-1 garage build ------------------------------------------------------------------------------------------
+
+const robot = (extra = {}) => ({ head: 'h-pulse', torso: 't-core', arms: 'a-servo', legs: 'l-tread', updatedAt: serverTimestamp(), ...extra });
+
+test('robot build: only the owner reads and saves it, with real part ids', async () => {
+  const me = as('alice');
+  await assertSucceeds(setDoc(doc(me, 'users', 'alice', 'robot', 'main'), robot()));
+  await assertSucceeds(setDoc(doc(me, 'users', 'alice', 'robot', 'main'), robot({ legs: 'l-strid' })));
+  await assertSucceeds(getDoc(doc(me, 'users', 'alice', 'robot', 'main')));
+  await assertFails(getDoc(doc(as('bob'), 'users', 'alice', 'robot', 'main')));
+  await assertFails(getDoc(doc(anon(), 'users', 'alice', 'robot', 'main')));
+  await assertFails(setDoc(doc(as('bob'), 'users', 'alice', 'robot', 'main'), robot()));
+  await assertFails(setDoc(doc(anon(), 'users', 'alice', 'robot', 'main'), robot()));
+});
+
+test('robot build: unknown fields, wrong slots, bad ids, other documents and deletes are refused', async () => {
+  const me = as('alice');
+  await assertFails(setDoc(doc(me, 'users', 'alice', 'robot', 'main'), robot({ power: 999 })));
+  await assertFails(setDoc(doc(me, 'users', 'alice', 'robot', 'main'), robot({ head: 't-core' })));
+  await assertFails(setDoc(doc(me, 'users', 'alice', 'robot', 'main'), robot({ legs: 'l-<script>' })));
+  await assertFails(setDoc(doc(me, 'users', 'alice', 'robot', 'main'), robot({ arms: 42 })));
+  await assertFails(setDoc(doc(me, 'users', 'alice', 'robot', 'main'), robot({ updatedAt: new Date(0) })));
+  await assertFails(setDoc(doc(me, 'users', 'alice', 'robot', 'other'), robot()));
+  await assertSucceeds(setDoc(doc(me, 'users', 'alice', 'robot', 'main'), robot()));
+  await assertFails(deleteDoc(doc(me, 'users', 'alice', 'robot', 'main')));
+});
