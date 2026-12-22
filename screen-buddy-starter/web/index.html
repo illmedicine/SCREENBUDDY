@@ -3,128 +3,110 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Screen Buddy: a dancing friend for your screen</title>
-  <meta name="description" content="Screen Buddy turns a short video of a person into a transparent animated buddy that lives on your screen. Free for Windows, Android, Mac and the web.">
+  <title>ScreenBuddy AI: an AI companion with a face</title>
+  <meta name="description" content="ScreenBuddy AI is a voice assistant for Android with a lifelike face. Talk to Raven out loud, let her see what you see, and she remembers you.">
   <meta name="theme-color" content="#0a1029">
-  <meta property="og:title" content="Screen Buddy">
-  <meta property="og:description" content="A cut-out of a real person, alive on your screen. Tap for a pose, drag it anywhere, scroll and watch it dance.">
+  <meta property="og:title" content="ScreenBuddy AI">
+  <meta property="og:description" content="Meet Raven: an AI companion with a face. She talks, listens, sees what you show her and remembers you.">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="img/raven/greeting.webp">
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/landing.css">
-  <link rel="stylesheet" href="css/account.css">
+  <link rel="stylesheet" href="css/ai.css">
 </head>
-<body class="landing">
+<body class="landing ai">
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="top">
-    <a class="brand" href="./" aria-label="Screen Buddy home">
+    <a class="brand" href="./" aria-label="ScreenBuddy AI home">
       <img class="brand-mark" src="icons/icon-192.png" alt="" width="36" height="36" data-holo-logo>
-      <span>Screen <b>Buddy</b></span>
+      <span>ScreenBuddy <b>AI</b></span>
     </a>
     <nav aria-label="Sections">
-      <a href="#what">What it is</a>
-      <a href="#meet">Meet the buddies</a>
+      <a href="#raven">Meet Raven</a>
+      <a href="#how">How it works</a>
+      <a href="#privacy">Privacy</a>
       <a href="#download">Download</a>
-      <a href="dashboard.html">Make your own</a>
     </nav>
-    <div id="account" class="account" hidden></div>
   </header>
 
   <main id="main">
-    <section class="l-hero" aria-labelledby="hero-h">
+    <section class="l-hero ai-hero" aria-labelledby="hero-h">
       <div class="l-hero-text">
-        <p class="eyebrow">Free · Windows · Android · Mac · Web</p>
-        <h1 id="hero-h">A real person, <span>alive on your screen.</span></h1>
-        <p class="lead">Screen Buddy turns a short video of someone into a see-through, animated buddy that
-          floats over whatever you are doing. Tap it for a pose, drag it anywhere, scroll and watch it dance.</p>
+        <p class="eyebrow">Android · Voice · Vision · Memory</p>
+        <h1 id="hero-h">An AI companion <span>with a face.</span></h1>
+        <p class="lead">ScreenBuddy AI is a voice assistant that feels like a video call. Talk to Raven out loud, show her what
+          you are looking at, and she remembers you the next time you talk.</p>
         <div class="cta">
-          <a class="btn primary" href="dashboard.html" data-signin>Sign in with Google to make your buddy</a>
-          <a class="btn" href="#download">Get the app</a>
-          <a class="btn ghost" href="player.html">Try it in your browser</a>
+          <a class="btn primary" href="#download">Get the Android app</a>
+          <a class="btn ghost" href="#raven">Meet Raven</a>
         </div>
-        <p class="hint">Your first buddy is free: upload a video or paste a link to one and we turn the person in it into your buddy.</p>
+        <p class="hint">Early test build. You bring your own Anthropic and ElevenLabs keys. They stay on your phone.</p>
       </div>
 
-      <div class="l-stage" aria-hidden="true">
-        <div class="l-window">
-          <div class="l-bar"><i></i><i></i><i></i></div>
-          <div class="l-doc">
-            <b class="l-h"></b>
-            <p class="l-line w90"></p><p class="l-line w75"></p><p class="l-line w85"></p>
-            <p class="l-line w60"></p><p class="l-line w80"></p><p class="l-line w70"></p>
-            <p class="l-line w88"></p><p class="l-line w55"></p>
-          </div>
+      <figure class="rv-stage" id="raven" aria-label="Raven, the ScreenBuddy AI companion">
+        <div class="rv-frame">
+          <canvas id="rv" width="427" height="519" role="img" aria-label="Raven's face, which changes expression and talks"></canvas>
+          <div class="rv-bubble" id="rv-say" aria-live="polite"></div>
         </div>
-        <div id="hero-buddy" class="l-hero-buddy"></div>
-      </div>
+        <figcaption>
+          <div class="rv-chips" role="group" aria-label="Try Raven's moods">
+            <button type="button" data-mood="neutral">Calm</button>
+            <button type="button" data-mood="happy">Happy</button>
+            <button type="button" data-mood="curious">Curious</button>
+            <button type="button" data-mood="thinking">Thinking</button>
+            <button type="button" data-mood="surprised">Surprised</button>
+            <button type="button" data-mood="concerned">Concerned</button>
+            <button type="button" data-mood="skeptical">Skeptical</button>
+            <button type="button" data-mood="determined">Determined</button>
+          </div>
+          <button type="button" class="btn rv-talk" id="rv-talk" aria-pressed="false">Make her talk</button>
+          <p class="hint">A silent preview. In the app her mouth follows her real voice.</p>
+        </figcaption>
+      </figure>
     </section>
 
-    <section id="what" aria-labelledby="what-h">
-      <h2 id="what-h">What it is</h2>
-      <p class="sub">Think of a sticker that dances. Not a video in a box: just the person, with nothing around them,
-        standing on top of your work.</p>
-      <ul class="cards3">
-        <li><b>Floats over everything</b> On Windows and Android a buddy stays on top of your apps. You choose its size and how see-through it is.</li>
-        <li><b>Moves when you do</b> It can stay still until you touch it, dance steadily, dance while you type, or dance when there is sound.</li>
-        <li><b>Real people, real moves</b> Each buddy is cut out from a short video of a creator who agreed to be in the app.</li>
+    <section id="how" aria-labelledby="how-h">
+      <h2 id="how-h">How it works</h2>
+      <p class="sub">Everything runs on your phone, with the best model for each question behind it.</p>
+      <ul class="cards3 ai-cards">
+        <li><b>She talks with you</b> Hands-free and always listening. Say her name, or let her answer anything. You can interrupt her mid-sentence, like a real conversation. Voices by ElevenLabs.</li>
+        <li><b>She sees what you see</b> Say “look around” or “what am I holding?” and she takes a look through your camera. The camera is off the rest of the time.</li>
+        <li><b>She remembers you</b> Your name, your people, your routines and what you care about. Ask her to forget something and it is gone.</li>
+        <li><b>She picks the right brain</b> Quick chat, careful reasoning, web lookups and visual answers each go to the Claude model that suits them best.</li>
+        <li><b>She shows, not just tells</b> Ask for a diagram, a table or a timeline and she puts it on screen while she explains.</li>
+        <li><b>She has moods</b> Her expression follows the conversation: warm, curious, thoughtful, skeptical, delighted. She blinks, tilts her head and drifts between expressions when it is quiet.</li>
       </ul>
     </section>
 
-    <section id="meet" aria-labelledby="meet-h">
-      <h2 id="meet-h">Meet the buddies</h2>
-      <p class="sub">These are live. Every move below is the real animation the apps play.</p>
-      <div id="samples" class="l-samples" aria-live="polite"><p class="hint">Loading buddies…</p></div>
-    </section>
-
-    <section id="make" aria-labelledby="make-h">
-      <div class="panel l-make">
-        <div>
-          <h2 id="make-h">Make your own buddy</h2>
-          <p class="sub">Sign in with Google, upload a video or paste a link to one on YouTube, TikTok or Instagram, and your buddy shows up
-            on every device you sign in on. The first one is free.</p>
-        </div>
-        <a class="btn primary" href="dashboard.html" data-signin>Sign in with Google</a>
-      </div>
+    <section id="privacy" aria-labelledby="privacy-h">
+      <h2 id="privacy-h">Privacy, plainly</h2>
+      <ul class="cards3 ai-cards">
+        <li><b>Your keys, your phone</b> API keys are stored encrypted on your device. There is no ScreenBuddy account and no server in the middle.</li>
+        <li><b>What leaves your phone</b> Speech is sent to ElevenLabs to be turned into text and to speak back. Your words and any photo you ask her to look at go to Anthropic’s Claude.</li>
+        <li><b>Camera and mic</b> The camera opens only when you ask her to look. What she overhears is kept in memory for about 20 minutes and never saved.</li>
+      </ul>
     </section>
 
     <section id="download" aria-labelledby="dl-h">
       <h2 id="dl-h">Download</h2>
-      <p class="sub">The app is free. Pick your device, then <a href="dashboard.html" data-signin-link>sign in with Google</a> to
-        make your own buddy and have it everywhere.</p>
+      <p class="sub">Free to try. You will need an Anthropic API key and an ElevenLabs API key to bring her to life.</p>
       <ul class="l-downloads">
         <li class="l-dl">
-          <h3>Windows</h3>
-          <p>Windows 10 and 11, 64-bit. An installer wizard, a floating buddy, a tray icon and a screensaver. It updates itself.</p>
-          <a id="win-download" class="btn primary" href="https://github.com/illmedicine/SCREENBUDDY/releases/latest">Download for Windows</a>
-          <p id="win-hint" class="hint">Open the downloaded file and click Next.</p>
-        </li>
-        <li class="l-dl">
           <h3>Android</h3>
-          <p>A buddy over your apps, a live wallpaper and a charging screensaver.</p>
-          <span class="btn soon" role="link" aria-disabled="true">Coming soon</span>
-          <p class="hint">Not released yet.</p>
+          <p>ScreenBuddy AI for Android 8 and newer. About 15 MB. This is an early test build.</p>
+          <a class="btn primary" href="downloads/screenbuddy-ai.apk" download>Download the APK</a>
+          <p class="hint">Allow your browser to install unknown apps when Android asks. Then open Settings and paste your two keys.</p>
         </li>
         <li class="l-dl">
-          <h3>Robotic Assistant (Android)</h3>
-          <p>A talking AI assistant that sees through your cameras and moves like your buddy. Early test build, 27 MB. You bring your own Anthropic and ElevenLabs keys.</p>
-          <a class="btn" href="downloads/robotic-assistant.apk">Download the APK</a>
-          <p class="hint">Allow your browser to install unknown apps when Android asks.</p>
-        </li>
-        <li class="l-dl">
-          <h3>Mac</h3>
-          <p>A floating buddy and menu-bar icon for macOS 13 and later. Installs without an administrator password and updates itself.</p>
-          <span id="mac-download" class="btn soon" role="link" aria-disabled="true">Coming soon</span>
-          <p id="mac-hint" class="hint">In development.</p>
-        </li>
-        <li class="l-dl">
-          <h3>Web</h3>
-          <p>Nothing to install. Works in any modern browser, on a computer or a phone.</p>
-          <a class="btn" href="player.html">Try it in your browser</a>
-          <p class="hint">Buddy stays on this page only.</p>
+          <h3>iPhone and Mac</h3>
+          <p>Not available yet. Android is first.</p>
+          <span class="btn soon" role="link" aria-disabled="true">Coming later</span>
+          <p class="hint">Looking for the original dancing desktop buddy for Windows? <a href="https://github.com/illmedicine/SCREENBUDDY/releases/latest">Get ScreenBuddy for Windows</a>.</p>
         </li>
       </ul>
     </section>
@@ -136,7 +118,7 @@
       <span>Powered by <b>ILLY ROBOTIC INSTRUMENTS</b></span>
     </a>
     <nav class="iri-partners" aria-label="More creator tools from Illy Robotic Instruments">
-      <p>More for creators from Illy Robotic Instruments</p>
+      <p>More from Illy Robotic Instruments</p>
       <ul>
         <li><a class="iri-partner" href="https://coindrop.in/" target="_blank" rel="noopener"><img src="img/partners/coindrop.png" alt="" width="28" height="28"><b>CoinDrop</b><span>Watch. Engage. Earn.</span></a></li>
         <li><a class="iri-partner" href="https://www.illyrobotic-ai.com/socialplug/" target="_blank" rel="noopener"><img src="img/partners/socialplug.png" alt="" width="28" height="28"><b>SocialPlug</b><span>Social growth engine</span></a></li>
@@ -146,8 +128,7 @@
   </footer>
 
   <script type="module" src="js/holo-logo.js"></script>
-  <script type="module" src="js/landing.js"></script>
-  <script type="module" src="js/account.js"></script>
+  <script type="module" src="js/raven.js"></script>
   <script type="module" src="js/visits.js"></script>
 </body>
 </html>
