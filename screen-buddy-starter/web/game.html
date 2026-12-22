@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAVEN-1 Run: a ScreenBuddy AI game</title>
+  <meta name="description" content="Drive the RAVEN-1 robot with your mouse. Jump, duck and blast obstacles with the head-unit laser.">
+  <meta name="theme-color" content="#04060a">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="stylesheet" href="css/lab.css">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="./" aria-label="ScreenBuddy AI home"><i></i><span>ScreenBuddy <b>AI</b></span></a>
+    <nav aria-label="Sections">
+      <a href="./">Home</a>
+      <a href="game.html">Run</a>
+      <a href="pit.html">Moon Pit</a>
+      <a href="./#robot">RAVEN-1</a>
+      <a href="./#get">Get it</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="g-wrap" aria-labelledby="g-h">
+      <p class="mono"><b>●</b> Mini game &nbsp;/&nbsp; One player &nbsp;/&nbsp; <a href="pit.html">Switch to Moon Pit</a></p>
+      <h1 id="g-h" class="g-title">RAVEN-1 <em>Run</em></h1>
+
+      <div class="g-frame" id="frame">
+        <canvas id="game" width="960" height="420" tabindex="0" role="application" aria-label="RAVEN-1 Run game. Move the mouse to drive. Click to jump, double click to double jump, triple click to backflip. Move the pointer low to squat and lie down. Right-click or press Space to fire the laser."></canvas>
+      </div>
+
+      <div class="g-bar" role="group" aria-label="Touch and button controls">
+        <button type="button" class="btn" id="b-jump">Jump</button>
+        <button type="button" class="btn" id="b-squat">Squat (hold)</button>
+        <button type="button" class="btn" id="b-lay">Lay (hold)</button>
+        <button type="button" class="btn" id="b-laser">Laser</button>
+        <button type="button" class="btn" id="b-sound" aria-pressed="true">Sound on</button>
+      </div>
+
+      <div class="g-keys">
+        <div><span class="mono">Mouse</span><b>Drive</b><p>Left and right moves him forward and back. He always faces right.</p></div>
+        <div><span class="mono">Click &times;1 / &times;2 / &times;3</span><b>Jump, double jump, backflip</b><p>Click fast to chain them. Finish the backflip before you land or it costs you parts.</p></div>
+        <div><span class="mono">Pointer height</span><b>Stand, squat, lay</b><p>Slide the pointer down to squat under beams, all the way down to lie flat under low bars.</p></div>
+        <div><span class="mono">Right-click / Space</span><b>Laser</b><p>The head aims at the nearest crate or drone. Steel can't be shot. A broken head disables it.</p></div>
+      </div>
+
+      <h2 class="g-h2">Robot monitor</h2>
+      <p class="lede">Every hit lands on a specific part. This shows the damage in dollars against what the part costs to replace.</p>
+      <div id="repair" class="g-repair" aria-live="polite"></div>
+
+      <p class="note">Keyboard works too: A / D or the arrow keys to move, W or Up to jump (tap it twice or three times for the double jump and backflip), S or Down to squat, L or Shift to lie down, Space or F to fire. RAVEN-1 is a concept robot, and this is a game, not a simulation.</p>
+    </section>
+  </main>
+
+  <footer>
+    <a class="mono" href="https://www.illyrobotic-ai.com/" target="_blank" rel="noopener">Powered by <b>Illy Robotic Instruments</b></a>
+    <nav class="links mono" aria-label="More"><a href="./">ScreenBuddy AI</a></nav>
+  </footer>
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
