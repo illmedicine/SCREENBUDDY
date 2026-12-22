@@ -3,58 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ScreenBuddy AI: an AI companion with a face</title>
-  <meta name="description" content="ScreenBuddy AI is a voice assistant for Android with a lifelike face. Talk to Raven out loud, let her see what you see, and she remembers you.">
-  <meta name="theme-color" content="#0a1029">
+  <title>ScreenBuddy AI: a holographic companion with a face</title>
+  <meta name="description" content="ScreenBuddy AI puts Raven, a lifelike AI companion, beside you or in your pocket. She talks, sees what you show her and remembers you. Preview of RAVEN-1, an open modular humanoid utility robot that uses your phone as its brain.">
+  <meta name="theme-color" content="#04060a">
   <meta property="og:title" content="ScreenBuddy AI">
-  <meta property="og:description" content="Meet Raven: an AI companion with a face. She talks, listens, sees what you show her and remembers you.">
+  <meta property="og:description" content="A holographic AI companion that sits beside you or rides in your pocket. Meet Raven.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="img/raven/greeting.webp">
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/landing.css">
-  <link rel="stylesheet" href="css/ai.css">
+  <link rel="stylesheet" href="css/lab.css">
 </head>
-<body class="landing ai">
+<body>
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="top">
-    <a class="brand" href="./" aria-label="ScreenBuddy AI home">
-      <img class="brand-mark" src="icons/icon-192.png" alt="" width="36" height="36" data-holo-logo>
-      <span>ScreenBuddy <b>AI</b></span>
-    </a>
+    <a class="brand" href="./" aria-label="ScreenBuddy AI home"><i></i><span>ScreenBuddy <b>AI</b></span></a>
     <nav aria-label="Sections">
-      <a href="#raven">Meet Raven</a>
-      <a href="#how">How it works</a>
-      <a href="#privacy">Privacy</a>
-      <a href="#download">Download</a>
+      <a href="#raven">Raven</a>
+      <a href="#carry">Beside you</a>
+      <a href="#robot">RAVEN-1</a>
+      <a href="#get">Get it</a>
     </nav>
   </header>
 
   <main id="main">
-    <section class="l-hero ai-hero" aria-labelledby="hero-h">
-      <div class="l-hero-text">
-        <p class="eyebrow">Android · Voice · Vision · Memory</p>
-        <h1 id="hero-h">An AI companion <span>with a face.</span></h1>
-        <p class="lead">ScreenBuddy AI is a voice assistant that feels like a video call. Talk to Raven out loud, show her what
-          you are looking at, and she remembers you the next time you talk.</p>
+    <section class="hero" aria-labelledby="hero-h">
+      <div>
+        <p class="mono"><b>●</b> Holographic AI companion &nbsp;/&nbsp; Android</p>
+        <h1 id="hero-h">She sits<br>beside <em>you.</em></h1>
+        <p class="lede">Raven is an AI with a face. Talk to her out loud, show her what you are looking at, and she remembers you tomorrow.
+          Put her on your desk, or carry her in your pocket.</p>
         <div class="cta">
-          <a class="btn primary" href="#download">Get the Android app</a>
-          <a class="btn ghost" href="#raven">Meet Raven</a>
+          <a class="btn solid" href="#get">Get the Android app</a>
+          <a class="btn" href="#robot">See the robot</a>
         </div>
-        <p class="hint">Early test build. You bring your own Anthropic and ElevenLabs keys. They stay on your phone.</p>
+        <p class="fine">Early test build. You bring your own Anthropic and ElevenLabs keys. They stay on your phone.</p>
       </div>
 
-      <figure class="rv-stage" id="raven" aria-label="Raven, the ScreenBuddy AI companion">
-        <div class="rv-frame">
+      <figure class="holo" id="raven" aria-label="Raven, the ScreenBuddy AI companion">
+        <div class="holo-fig">
+          <div class="cone"></div>
           <canvas id="rv" width="427" height="519" role="img" aria-label="Raven's face, which changes expression and talks"></canvas>
           <div class="rv-bubble" id="rv-say" aria-live="polite"></div>
+          <div class="base" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
         <figcaption>
-          <div class="rv-chips" role="group" aria-label="Try Raven's moods">
+          <div class="rv-chips" role="group" aria-label="Raven's moods">
             <button type="button" data-mood="neutral">Calm</button>
             <button type="button" data-mood="happy">Happy</button>
             <button type="button" data-mood="curious">Curious</button>
@@ -65,70 +62,148 @@
             <button type="button" data-mood="determined">Determined</button>
           </div>
           <button type="button" class="btn rv-talk" id="rv-talk" aria-pressed="false">Make her talk</button>
-          <p class="hint">A silent preview. In the app her mouth follows her real voice.</p>
+          <span class="mono">Silent preview. In the app her mouth follows her real voice.</span>
         </figcaption>
       </figure>
     </section>
 
-    <section id="how" aria-labelledby="how-h">
-      <h2 id="how-h">How it works</h2>
-      <p class="sub">Everything runs on your phone, with the best model for each question behind it.</p>
-      <ul class="cards3 ai-cards">
-        <li><b>She talks with you</b> Hands-free and always listening. Say her name, or let her answer anything. You can interrupt her mid-sentence, like a real conversation. Voices by ElevenLabs.</li>
-        <li><b>She sees what you see</b> Say “look around” or “what am I holding?” and she takes a look through your camera. The camera is off the rest of the time.</li>
-        <li><b>She remembers you</b> Your name, your people, your routines and what you care about. Ask her to forget something and it is gone.</li>
-        <li><b>She picks the right brain</b> Quick chat, careful reasoning, web lookups and visual answers each go to the Claude model that suits them best.</li>
-        <li><b>She shows, not just tells</b> Ask for a diagram, a table or a timeline and she puts it on screen while she explains.</li>
-        <li><b>She has moods</b> Her expression follows the conversation: warm, curious, thoughtful, skeptical, delighted. She blinks, tilts her head and drifts between expressions when it is quiet.</li>
+    <section aria-label="At a glance" style="padding-top:0">
+      <div class="strip">
+        <div><b>24</b><span class="mono">Expressions</span></div>
+        <div><b>18</b><span class="mono">Mouth shapes</span></div>
+        <div><b>3</b><span class="mono">Reasoning tiers</span></div>
+        <div><b>0</b><span class="mono">Accounts to create</span></div>
+      </div>
+    </section>
+
+    <section id="carry" aria-labelledby="carry-h">
+      <div class="sec-head">
+        <p class="mono"><b>01</b> &nbsp;Presence</p>
+        <h2 id="carry-h">On the desk. <em>In your pocket.</em></h2>
+        <p class="lede">The face is the interface. It behaves like a video call with someone who is always on your side: she listens hands-free,
+          answers in a voice, and her expression follows the conversation.</p>
+      </div>
+      <div class="duo">
+        <article>
+          <p class="mono">Desk mode</p>
+          <h3>A presence in the room.</h3>
+          <p>Prop your phone up and she is just there. Ask for a diagram while you work, think out loud, or let her watch the bench and tell you what she sees.</p>
+          <div class="desk" aria-hidden="true"><div class="plane"></div><div class="pod"></div><div class="ghost"><img src="img/raven/neutral.webp" alt=""></div></div>
+        </article>
+        <article>
+          <p class="mono">Pocket mode</p>
+          <h3>She comes along.</h3>
+          <p>Camera out of your pocket, headphones in. Say “look around” and she sees what you see. The camera stays off until you ask.</p>
+          <div class="phone" aria-hidden="true"><div class="scr"><img src="img/raven/greeting.webp" alt=""></div><div class="glow"></div></div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="how-h">
+      <div class="sec-head">
+        <p class="mono"><b>02</b> &nbsp;Capability</p>
+        <h2 id="how-h">Built to <em>be talked to.</em></h2>
+      </div>
+      <ul class="caps">
+        <li><span class="mono n">Voice</span><b>She talks with you</b><p>Hands-free and always listening. Say her name or just talk, and interrupt her mid-sentence like a real conversation. Voices by ElevenLabs.</p></li>
+        <li><span class="mono n">Vision</span><b>She sees what you see</b><p>Say “what am I holding?” and she looks through your camera. Front or back, only when you ask.</p></li>
+        <li><span class="mono n">Memory</span><b>She remembers you</b><p>Your name, your people, your routines. Ask her to forget something and it is gone.</p></li>
+        <li><span class="mono n">Reasoning</span><b>The right brain for the job</b><p>Quick chat, careful thinking, live web lookups and visual answers each go to the Claude model that suits them.</p></li>
+        <li><span class="mono n">Display</span><b>She shows, not just tells</b><p>Ask for a diagram, table or timeline and it appears on screen while she explains.</p></li>
+        <li><span class="mono n">Expression</span><b>She has moods</b><p>Warm, curious, skeptical, delighted. She blinks, tilts her head and drifts between expressions when it is quiet.</p></li>
       </ul>
     </section>
 
-    <section id="privacy" aria-labelledby="privacy-h">
-      <h2 id="privacy-h">Privacy, plainly</h2>
-      <ul class="cards3 ai-cards">
-        <li><b>Your keys, your phone</b> API keys are stored encrypted on your device. There is no ScreenBuddy account and no server in the middle.</li>
-        <li><b>What leaves your phone</b> Speech is sent to ElevenLabs to be turned into text and to speak back. Your words and any photo you ask her to look at go to Anthropic’s Claude.</li>
-        <li><b>Camera and mic</b> The camera opens only when you ask her to look. What she overhears is kept in memory for about 20 minutes and never saved.</li>
+    <section id="robot" aria-labelledby="robot-h">
+      <div class="sec-head">
+        <p class="mono"><b>03</b> &nbsp;Prototype &nbsp;/&nbsp; Concept stage</p>
+        <h2 id="robot-h">Give her <em>a body.</em></h2>
+        <p class="lede">RAVEN-1 is a design for an open, modular humanoid utility robot, 4&prime;10&Prime; tall. Your phone docks into the head over USB-C and becomes the brain and the face.
+          An ESP32 in the torso runs the motion. Every limb is a sealed plug-in unit.</p>
+      </div>
+
+      <div class="lab">
+        <div>
+          <div class="rig">
+            <span class="mono tag">RAVEN-1 &middot; side elevation &middot; 4&prime;10&Prime; / 147 cm</span>
+            <svg id="rig" viewBox="0 0 640 420" role="img" aria-label="Side view of the RAVEN-1 concept robot. Use the buttons to change its pose.">
+              <defs>
+                <linearGradient id="sight" x1="0" x2="1"><stop offset="0" stop-color="#8ff3ff" stop-opacity=".9"/><stop offset="1" stop-color="#8ff3ff" stop-opacity=".1"/></linearGradient>
+                <linearGradient id="limb" x1="0" x2="1"><stop offset="0" stop-color="#1a2531"/><stop offset="1" stop-color="#2a3a4a"/></linearGradient>
+              </defs>
+              <g id="scene"></g>
+            </svg>
+            <div class="rig-bar" role="group" aria-label="Pose">
+              <button class="btn" data-pose="stand" aria-pressed="true">Stand</button>
+              <button class="btn" data-pose="squat" aria-pressed="false">Squat</button>
+              <button class="btn" data-pose="sit" aria-pressed="false">Sit</button>
+              <button class="btn" data-pose="lay" aria-pressed="false">Lay</button>
+              <span class="rig-read mono" id="rig-read" aria-live="polite">Camera height <b>128 cm</b></span>
+            </div>
+          </div>
+          <p class="note">The head aims the phone's camera at the bench target in every pose. Standing, squatting, sitting and lying change eye height. Pan and tilt do the rest. Animation is a kinematic sketch of the concept, not a simulation.</p>
+        </div>
+
+        <div>
+          <div class="mods" id="mods" role="group" aria-label="Modules">
+            <button type="button" data-mod="head" aria-pressed="false"><span class="i">01</span><span class="t">Head dock</span><span class="c">~$55</span><span class="d">USB-C cradle holds any phone upright. Pan and tilt let front and rear cameras both reach the target.</span></button>
+            <button type="button" data-mod="torso" aria-pressed="false"><span class="i">02</span><span class="t">Torso core</span><span class="c">~$165</span><span class="d">ESP32-S3 controller, power distribution, battery and the universal connector plate for every limb.</span></button>
+            <button type="button" data-mod="arm" aria-pressed="false"><span class="i">03</span><span class="t">Arm module &times;2</span><span class="c">~$140</span><span class="d">Self-contained: motors, actuators and sensors in one unit. Swap in beefier motors for more reach.</span></button>
+            <button type="button" data-mod="leg" aria-pressed="false"><span class="i">04</span><span class="t">Leg module &times;2</span><span class="c">~$190</span><span class="d">Thigh, knee and a mecanum wheel. It rolls instead of walking, and folds to squat, sit or lie.</span></button>
+            <button type="button" data-mod="all" aria-pressed="false"><span class="i">05</span><span class="t">Cabling and fasteners</span><span class="c">~$50</span><span class="d">One connector standard across every module, so upgrades are unplug and replace.</span></button>
+          </div>
+          <div class="bom"><span class="mono">Target build cost</span><b>~$600</b></div>
+        </div>
+      </div>
+
+      <div class="specs">
+        <div><span class="mono">Height</span><b>4&prime;10&Prime; &middot; 147 cm</b></div>
+        <div><span class="mono">Motion controller</span><b>ESP32-S3</b></div>
+        <div><span class="mono">Brain &amp; face</span><b>Your phone, USB-C</b></div>
+        <div><span class="mono">Drive</span><b>Mecanum wheels</b></div>
+      </div>
+
+      <p class="mono" style="margin-top:56px"><b>Bench kit</b> &nbsp;/&nbsp; plug-in accessories for the same connector</p>
+      <ul class="bench">
+        <li><span class="mono">A</span><b>Helping hands</b><p>Hold a board steady while you solder.</p></li>
+        <li><span class="mono">B</span><b>Probe holder</b><p>A multimeter lead in each gripper.</p></li>
+        <li><span class="mono">C</span><b>Magnifier boom</b><p>Lamp and lens on an arm module.</p></li>
+        <li><span class="mono">D</span><b>Parts tray</b><p>A caddy that rolls to wherever you work.</p></li>
       </ul>
+      <p class="note">RAVEN-1 is a concept in design. It has not been built or tested yet. The prices are target estimates for a bare-bones build, not quotes, and the open-source release is planned, not available.</p>
     </section>
 
-    <section id="download" aria-labelledby="dl-h">
-      <h2 id="dl-h">Download</h2>
-      <p class="sub">Free to try. You will need an Anthropic API key and an ElevenLabs API key to bring her to life.</p>
-      <ul class="l-downloads">
-        <li class="l-dl">
-          <h3>Android</h3>
-          <p>ScreenBuddy AI for Android 8 and newer. About 15 MB. This is an early test build.</p>
-          <a class="btn primary" href="downloads/screenbuddy-ai.apk" download>Download the APK</a>
-          <p class="hint">Allow your browser to install unknown apps when Android asks. Then open Settings and paste your two keys.</p>
-        </li>
-        <li class="l-dl">
-          <h3>iPhone and Mac</h3>
-          <p>Not available yet. Android is first.</p>
-          <span class="btn soon" role="link" aria-disabled="true">Coming later</span>
-          <p class="hint">Looking for the original dancing desktop buddy for Windows? <a href="https://github.com/illmedicine/SCREENBUDDY/releases/latest">Get ScreenBuddy for Windows</a>.</p>
-        </li>
-      </ul>
+    <section id="get" class="get" aria-labelledby="get-h">
+      <div>
+        <p class="mono"><b>04</b> &nbsp;Get Raven</p>
+        <h2 id="get-h" style="margin-top:18px">Meet her <em>today.</em></h2>
+        <p class="lede">ScreenBuddy AI for Android 8 and newer. About 15 MB. You will need an Anthropic key and an ElevenLabs key to bring her to life.</p>
+        <div class="cta">
+          <a class="btn solid" href="downloads/screenbuddy-ai.apk" download>Download the APK</a>
+          <span class="btn soon" role="link" aria-disabled="true">iPhone &middot; later</span>
+        </div>
+        <p class="fine">Allow your browser to install unknown apps when Android asks, then open Settings and paste your two keys.</p>
+      </div>
+      <div class="priv">
+        <div><b>Your keys, your phone</b>Keys are stored encrypted on the device. There is no ScreenBuddy account and no server in the middle.</div>
+        <div><b>What leaves the phone</b>Speech goes to ElevenLabs to become text and to speak back. Your words, and any photo you ask her to look at, go to Anthropic's Claude.</div>
+        <div><b>Camera and mic</b>The camera opens only when you ask her to look. What she overhears is held in memory for about 20 minutes and never saved.</div>
+      </div>
     </section>
   </main>
 
   <footer>
-    <a class="iri-badge" href="https://www.illyrobotic-ai.com/" target="_blank" rel="noopener" title="Illy Robotic Instruments">
-      <img src="img/illy-robotic.png" alt="" width="22" height="22">
-      <span>Powered by <b>ILLY ROBOTIC INSTRUMENTS</b></span>
-    </a>
-    <nav class="iri-partners" aria-label="More creator tools from Illy Robotic Instruments">
-      <p>More from Illy Robotic Instruments</p>
-      <ul>
-        <li><a class="iri-partner" href="https://coindrop.in/" target="_blank" rel="noopener"><img src="img/partners/coindrop.png" alt="" width="28" height="28"><b>CoinDrop</b><span>Watch. Engage. Earn.</span></a></li>
-        <li><a class="iri-partner" href="https://www.illyrobotic-ai.com/socialplug/" target="_blank" rel="noopener"><img src="img/partners/socialplug.png" alt="" width="28" height="28"><b>SocialPlug</b><span>Social growth engine</span></a></li>
-        <li><a class="iri-partner" href="https://illy-ris.com/" target="_blank" rel="noopener"><img src="img/partners/i-ris.svg" alt="" width="28" height="28"><b>I-RIS</b><span>Original series &amp; IRL shows</span></a></li>
-      </ul>
+    <a class="mono" href="https://www.illyrobotic-ai.com/" target="_blank" rel="noopener">Powered by <b>Illy Robotic Instruments</b></a>
+    <nav class="links mono" aria-label="More">
+      <a href="https://github.com/illmedicine/SCREENBUDDY/releases/latest">ScreenBuddy for Windows</a>
+      <a href="https://coindrop.in/" target="_blank" rel="noopener">CoinDrop</a>
+      <a href="https://www.illyrobotic-ai.com/socialplug/" target="_blank" rel="noopener">SocialPlug</a>
+      <a href="https://illy-ris.com/" target="_blank" rel="noopener">I-RIS</a>
     </nav>
   </footer>
 
-  <script type="module" src="js/holo-logo.js"></script>
   <script type="module" src="js/raven.js"></script>
+  <script type="module" src="js/robot.js"></script>
   <script type="module" src="js/visits.js"></script>
 </body>
 </html>
