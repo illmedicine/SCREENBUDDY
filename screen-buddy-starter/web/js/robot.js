@@ -2,7 +2,7 @@
 // Limbs hang off one chain: wheel -> shin -> thigh -> hip -> torso -> neck -> phone. Poses are joint angles;
 // the head is solved each frame to point the phone camera at a target on the bench.
 const NS = 'http://www.w3.org/2000/svg';
-const SC = 2.3, FLOOR = 384, WX = 200;            // px per cm, floor y, wheel x
+const SC = 2.3, FLOOR = 384;            // px per cm, floor y, wheel x
 const R = 8, L = 38, TORSO = 40, NECK = 4, PHONE = 19;
 const TARGET = { x: 530, y: FLOOR - 82 * SC };      // object on a bench, 82 cm up
 
@@ -13,7 +13,11 @@ const POSES = {
   sit:   { s: 72, t: 78, q: 2,   a1: 25,  a2: 70 },
   lay:   { s: 82, t: 88, q: -88, a1: 92,  a2: 92 },
 };
+const ORDER = ['stand', 'squat', 'sit', 'lay'];
+const poseAt = u => { const i = Math.min(2, Math.floor(u)), f = u - i, a = POSES[ORDER[i]], b = POSES[ORDER[i + 1]], o = {}; for (const k in a) o[k] = a[k] + (b[k] - a[k]) * f; return o; };
 let cur = { ...POSES.stand }, goal = POSES.stand, head = 0;
+let bx = 200, bxGoal = 200, roll = 0, uGoal = 0;       // drive position (px), wheel roll (deg), posture 0..3
+const X_MIN = 90, X_MAX = 400;
 
 const scene = document.getElementById('scene');
 const el = (n, a = {}, p = scene) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
@@ -49,12 +53,14 @@ const joint = (g, x, y, r = 4.5) => { el('circle', { cx: x, cy: y, r: r + 2, fil
 
 function wheel(g, x, y) {
   el('circle', { cx: x, cy: y, r: R * SC, fill: '#0c141b', stroke: 'rgba(190,215,235,.55)' }, g);
-  el('circle', { cx: x, cy: y, r: R * SC * .62, fill: 'none', stroke: 'rgba(143,243,255,.55)', 'stroke-dasharray': '3 4' }, g);
+  const rg = el('g', { transform: `rotate(${roll} ${x} ${y})` }, g);
+  el('circle', { cx: x, cy: y, r: R * SC * .62, fill: 'none', stroke: 'rgba(143,243,255,.55)', 'stroke-dasharray': '3 4' }, rg);
+  for (let a = 0; a < 360; a += 60) el('line', { x1: x, y1: y, x2: x + R * SC * .62 * Math.cos(rad(a + 45)), y2: y + R * SC * .62 * Math.sin(rad(a + 45)), stroke: 'rgba(143,243,255,.45)' }, rg);
   el('circle', { cx: x, cy: y, r: 2.5, fill: '#8ff3ff' }, g);
 }
 
 function pos(p, dx) {
-  const W = { x: WX + dx, y: FLOOR - R * SC };
+  const W = { x: bx + dx, y: FLOOR - R * SC };
   const knee = { x: W.x + L * SC * Math.sin(rad(p.s)), y: W.y - L * SC * Math.cos(rad(p.s)) };
   const hip = { x: knee.x - L * SC * Math.sin(rad(p.t)), y: knee.y - L * SC * Math.cos(rad(p.t)) };
   const sh = { x: hip.x + TORSO * SC * Math.sin(rad(p.q)), y: hip.y - TORSO * SC * Math.cos(rad(p.q)) };
@@ -130,11 +136,20 @@ let raf = 0;
 function tick() {
   let moving = false;
   for (const k in goal) { const dv = goal[k] - cur[k]; if (Math.abs(dv) > .05) { cur[k] += dv * .12; moving = true; } else cur[k] = goal[k]; }
+  bxGoal = Math.max(bxGoal, X_MIN + 95 * Math.max(0, uGoal - 2));   // lying needs room for the torso
+  const dxp = bxGoal - bx; if (Math.abs(dxp) > .1) { const st = dxp * .28; bx += st; roll += st / (R * SC) * 180 / Math.PI; moving = true; } else bx = bxGoal;
   const hd = aim(); if (Math.abs(hd - head) > .05) { head += (hd - head) * .2; moving = true; } else head = hd;
   draw();
   raf = moving ? requestAnimationFrame(tick) : 0;
 }
+function setU(u, snapName) {
+  uGoal = Math.max(0, Math.min(3, u)); goal = poseAt(uGoal);
+  const near = Math.round(uGoal), exact = Math.abs(uGoal - near) < .02;
+  document.querySelectorAll('[data-pose]').forEach(b => b.setAttribute('aria-pressed', String(exact && ORDER[near] === b.dataset.pose)));
+  if (reduce) { cur = { ...goal }; bx = bxGoal; head = aim(); draw(); } else if (!raf) raf = requestAnimationFrame(tick);
+}
 function go(name) {
+  setU(ORDER.indexOf(name)); return;
   goal = POSES[name];
   document.querySelectorAll('[data-pose]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pose === name)));
   if (reduce) { cur = { ...goal }; head = aim(); draw(); } else if (!raf) raf = requestAnimationFrame(tick);
@@ -148,3 +163,26 @@ mods.forEach(b => {
   b.addEventListener('click', () => { const was = b.getAttribute('aria-pressed') === 'true'; mods.forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', String(!was)); hl = was ? 'none' : b.dataset.mod; paintHl(); });
 });
 head = aim(); draw();
+
+// pointer control: press and drag on the rig. Left/right drives, up/down moves through stand, squat, sit, lay.
+const svg = document.getElementById('rig');
+svg.style.cursor = 'grab'; svg.style.touchAction = 'pan-y'; svg.setAttribute('tabindex', '0');
+const hint = document.createElement('p'); hint.className = 'mono rig-hint'; hint.textContent = 'Drag to drive ← →  ·  up ↓ to stand, squat, sit, lay'; svg.parentNode.insertBefore(hint, svg.nextSibling);
+const inSvg = e => { const r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 640, y: (e.clientY - r.top) / r.height * 420 }; };
+let drag = null;
+function drive(e) {
+  const p = inSvg(e);
+  bxGoal = Math.max(X_MIN, Math.min(X_MAX, p.x));
+  if (e.pointerType !== 'touch') setU((p.y - 70) / (FLOOR - 70) * 3.4 - .1);   // pointer height -> posture
+  else if (!raf) raf = requestAnimationFrame(tick);
+}
+svg.addEventListener('pointerdown', e => { drag = e.pointerId; svg.setPointerCapture(e.pointerId); svg.style.cursor = 'grabbing'; hint.classList.add('off'); drive(e); });
+svg.addEventListener('pointermove', e => { if (drag === e.pointerId) drive(e); });
+const end = e => { if (drag === e.pointerId) { drag = null; svg.style.cursor = 'grab'; } };
+svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+svg.addEventListener('keydown', e => {
+  const k = e.key; if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(k)) return; e.preventDefault();
+  if (k === 'ArrowLeft') bxGoal = Math.max(X_MIN, bxGoal - 30); if (k === 'ArrowRight') bxGoal = Math.min(X_MAX, bxGoal + 30);
+  if (k === 'ArrowUp') setU(Math.round(uGoal) - 1); if (k === 'ArrowDown') setU(Math.round(uGoal) + 1);
+  if (!raf) raf = requestAnimationFrame(tick);
+});

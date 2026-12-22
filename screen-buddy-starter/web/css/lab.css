@@ -174,3 +174,8 @@ footer .links a:hover { color: var(--ice); }
   .top nav a:nth-child(n+3) { display: none; }
 }
 @media (max-width: 520px) { .bench, .specs { grid-template-columns: 1fr; } .duo article { min-height: 420px; } }
+
+.rig-hint { position: absolute; left: 14px; top: 34px; margin: 0; transition: opacity .4s; pointer-events: none; }
+.rig-hint.off { opacity: 0; }
+.rig svg:focus-visible { outline-offset: -3px; }
+@media (max-width: 520px) { .rig-hint { display: none; } }
