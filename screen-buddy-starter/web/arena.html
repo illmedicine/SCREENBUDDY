@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAVEN-1 Arena | ScreenBuddy AI</title>
+  <meta name="description" content="Drive the RAVEN-1 robot with your mouse. Jump, duck and blast obstacles with the head-unit laser.">
+  <meta name="theme-color" content="#04060a">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="stylesheet" href="css/lab.css">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="./" aria-label="ScreenBuddy AI home"><i></i><span>ScreenBuddy <b>AI</b></span></a>
+    <nav aria-label="Sections">
+      <a href="./">Home</a>
+      <a href="game.html">Run</a>
+      <a href="pit.html">Moon Pit</a>
+      <a href="arena.html">Arena</a>
+      <a href="./#robot">RAVEN-1</a>
+      <a href="./#get">Get it</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="g-wrap" aria-labelledby="g-h">
+      <p class="mono"><b>●</b> Mini game &nbsp;/&nbsp; One player &nbsp;/&nbsp; <a href="game.html">Run</a> &nbsp;/&nbsp; <a href="pit.html">Moon Pit</a></p>
+      <h1 id="g-h" class="g-title">RAVEN-1 <em>Arena</em></h1>
+
+      <div class="g-frame" id="frame">
+        <canvas id="arena" width="960" height="560" tabindex="0" role="application" aria-label="RAVEN-1 Arena. WASD to move, mouse to aim, click to fire the laser, right-click or E to punch, Space to jump, Shift to dash. Gamepads work too."></canvas>
+      </div>
+
+      <div class="g-bar" role="group" aria-label="Touch and button controls">
+        <button type="button" class="btn" id="b-fire">Laser</button>
+        <button type="button" class="btn" id="b-punch">Punch</button>
+        <button type="button" class="btn" id="b-jump">Jump</button>
+        <button type="button" class="btn" id="b-dash">Dash</button>
+        <button type="button" class="btn" id="b-sound" aria-pressed="true">Sound on</button>
+      </div>
+
+      <div class="g-keys">
+        <div><span class="mono">Keyboard + mouse</span><b>Move, aim, fire</b><p>WASD moves around the whole board. The mouse aims and left-click fires. Right-click or E punches. Space jumps. Shift dashes.</p></div>
+        <div><span class="mono">Controller</span><b>Pad ready</b><p>Left stick moves, right stick aims. RT fires, X punches, A jumps, B dashes. Plug it in and press a button.</p></div>
+        <div><span class="mono">Camera</span><b>One shared screen</b><p>It zooms in as robots close on each other and pulls back as they spread to opposite sides.</p></div>
+        <div><span class="mono">Cores</span><b>Overdrive</b><p>Grab three glowing cores for nine seconds of extra damage, speed and repair. Green crosses repair parts.</p></div>
+      </div>
+
+      <h2 class="g-h2">Garage</h2>
+      <p class="lede">Swap parts for each section. Every chassis has the same power budget, so you choose what to be good at.</p>
+      <div id="garage" class="garage"></div>
+
+      <p class="note">RAVEN-1 is a concept robot and this is a game. Online lobby play, Google sign-in and voice chat are planned; this arena is offline against bots for now.</p>
+    </section>
+  </main>
+
+  <footer>
+    <a class="mono" href="https://www.illyrobotic-ai.com/" target="_blank" rel="noopener">Powered by <b>Illy Robotic Instruments</b></a>
+    <nav class="links mono" aria-label="More"><a href="./">ScreenBuddy AI</a></nav>
+  </footer>
+  <script type="module" src="js/arena.js"></script>
+</body>
+</html>
