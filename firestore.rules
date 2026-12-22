@@ -148,18 +148,26 @@ service cloud.firestore {
     // The Mothership lobby (screen-buddy-starter/web/lobby.html). Signed-in players only.
     //   lobbies/main/players/{uid}  where a player stands: written only by that player, name taken from their profile when
     //                               they arrive and unchangeable after, deleted when they leave. `t` is the last heartbeat.
+    //   lobbies/main/fx/{id}        a fight action (shot, super blast, punch, grapple): sender only, auto-removed after seconds.
     //   lobbies/main/chat/{id}      one chat line: 1 to 200 characters, `name` must be the sender's profile name.
     //                               Nobody edits a line; only the admin removes one.
 
     function playerOk(d) {
-      let f = ['name', 'x', 'y', 'face', 'hue', 'wave', 'head', 'torso', 'arms', 'legs', 't'];
+      let f = ['name', 'x', 'y', 'z', 'face', 'aim', 'fl', 'hue', 'wave', 'punch', 'hp', 'kills', 'by', 'head', 'torso', 'arms', 'legs', 't'];
       return d.keys().hasOnly(f) && d.keys().hasAll(f)
         && validName(d.name)
         && d.x is number && d.x >= 0 && d.x <= 1200
-        && d.y is number && d.y >= 0 && d.y <= 260
+        && d.y is number && d.y >= 0 && d.y <= 320
+        && d.z is number && d.z >= 0 && d.z <= 400
         && (d.face == 1 || d.face == -1)
+        && d.aim is int && d.aim >= -60 && d.aim <= 60
+        && d.fl is int && d.fl >= 0 && d.fl <= 360
         && d.hue is int && d.hue >= 0 && d.hue < 360
         && d.wave is int && d.wave >= 0 && d.wave <= 1000000
+        && d.punch is int && d.punch >= 0 && d.punch <= 1000000
+        && d.hp is int && d.hp >= 0 && d.hp <= 1000
+        && d.kills is int && d.kills >= 0 && d.kills <= 1000000
+        && d.by is string && d.by.size() <= 128
         && d.head is string && d.head.matches('h-[a-z]{2,8}')
         && d.torso is string && d.torso.matches('t-[a-z]{2,8}')
         && d.arms is string && d.arms.matches('a-[a-z]{2,8}')
@@ -179,6 +187,26 @@ service cloud.firestore {
       allow update: if isSelf(uid) && lid == 'main' && playerOk(request.resource.data)
         && request.resource.data.name == resource.data.name;
       allow delete: if isSelf(uid) || isAdmin();
+    }
+
+    // A fight action: a laser shot (s), a super blast (b), a punch (p) or a grapple (h). The shooter only announces it; the player
+    // who is hit works out their own damage, so this is casual sparring, not a ranked or cheat-proof mode. The sender removes it
+    // a few seconds later; the admin can remove any.
+    match /lobbies/{lid}/fx/{id} {
+      allow read: if request.auth != null && lid == 'main';
+      allow create: if request.auth != null && lid == 'main'
+        && request.resource.data.keys().hasOnly(['uid', 'k', 'x', 'y', 'dx', 'dy', 'f', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'k', 'x', 'y', 'dx', 'dy', 'f', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.k in ['s', 'b', 'p', 'h']
+        && request.resource.data.x is number && request.resource.data.x >= -100 && request.resource.data.x <= 1300
+        && request.resource.data.y is number && request.resource.data.y >= -100 && request.resource.data.y <= 400
+        && request.resource.data.dx is number && request.resource.data.dx >= -1.01 && request.resource.data.dx <= 1.01
+        && request.resource.data.dy is number && request.resource.data.dy >= -1.01 && request.resource.data.dy <= 1.01
+        && request.resource.data.f is number && request.resource.data.f >= 0 && request.resource.data.f <= 1
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if (request.auth != null && resource.data.uid == request.auth.uid) || isAdmin();
     }
 
     match /lobbies/{lid}/chat/{mid} {

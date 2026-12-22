@@ -267,7 +267,7 @@ test('robot build: unknown fields, wrong slots, bad ids, other documents and del
 // ---- Mothership lobby ----------------------------------------------------------------------------------------------
 
 const withProfile = (uid, displayName) => env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'users', uid), { displayName, photoURL: '' }));
-const player = (extra = {}) => ({ name: 'Alice', x: 300, y: 120, face: 1, hue: 40, wave: 0, head: 'h-pulse', torso: 't-core', arms: 'a-servo', legs: 'l-tread', t: serverTimestamp(), ...extra });
+const player = (extra = {}) => ({ name: 'Alice', x: 300, y: 120, z: 0, face: 1, aim: 0, fl: 0, hue: 40, wave: 0, punch: 0, hp: 100, kills: 0, by: '', head: 'h-pulse', torso: 't-core', arms: 'a-servo', legs: 'l-tread', t: serverTimestamp(), ...extra });
 const lobbyPlayer = (db, uid) => doc(db, 'lobbies', 'main', 'players', uid);
 
 test('lobby: players need to be signed in, and only write their own spot', async () => {
@@ -285,12 +285,12 @@ test('lobby: the name comes from the profile and cannot be changed or faked', as
   await assertFails(setDoc(lobbyPlayer(as('alice'), 'alice'), player({ name: 'Admin' })));
   await assertSucceeds(setDoc(lobbyPlayer(as('alice'), 'alice'), player()));
   await assertFails(updateDoc(lobbyPlayer(as('alice'), 'alice'), { name: 'Admin', t: serverTimestamp() }));
-  await assertSucceeds(updateDoc(lobbyPlayer(as('alice'), 'alice'), { x: 310, y: 118, face: -1, wave: 1, t: serverTimestamp() }));
+  await assertSucceeds(updateDoc(lobbyPlayer(as('alice'), 'alice'), { x: 310, y: 118, z: 40, aim: -20, fl: 90, face: -1, wave: 1, punch: 2, hp: 80, kills: 1, by: '', t: serverTimestamp() }));
 });
 
 test('lobby: position, build and heartbeat values are checked', async () => {
   await withProfile('alice', 'Alice');
-  for (const bad of [{ x: 5000 }, { y: -4 }, { face: 0 }, { hue: 400 }, { wave: -1 }, { head: 't-core' }, { legs: '<b>' }, { extra: 1 }, { t: new Date(0) }]) {
+  for (const bad of [{ x: 5000 }, { y: -4 }, { z: 999 }, { aim: 90 }, { fl: 400 }, { hp: 5000 }, { hp: 1.5 }, { kills: -1 }, { punch: 'x' }, { by: 'u'.repeat(129) }, { face: 0 }, { hue: 400 }, { wave: -1 }, { head: 't-core' }, { legs: '<b>' }, { extra: 1 }, { t: new Date(0) }]) {
     await assertFails(setDoc(lobbyPlayer(as('alice'), 'alice'), player(bad)));
   }
   await assertSucceeds(setDoc(lobbyPlayer(as('alice'), 'alice'), player()));
@@ -323,4 +323,21 @@ test('lobby chat: signed in, your own profile name, 1 to 200 characters, no edit
   await assertFails(updateDoc(snap.docs[0].ref, { text: 'edited' }));
   await assertFails(deleteDoc(snap.docs[0].ref));
   await assertSucceeds(deleteDoc(doc(admin(), 'lobbies', 'main', 'chat', snap.docs[0].id)));
+});
+
+test('lobby fight actions: sender only, known kinds, sane numbers, no edits, sender or admin removes', async () => {
+  const ev = (extra = {}) => ({ uid: 'alice', k: 's', x: 300, y: 120, dx: .8, dy: -.6, f: 0, createdAt: serverTimestamp(), ...extra });
+  const fx = db => collection(db, 'lobbies', 'main', 'fx');
+  await assertSucceeds(addDoc(fx(as('alice')), ev()));
+  for (const k of ['b', 'p', 'h']) await assertSucceeds(addDoc(fx(as('alice')), ev({ k })));
+  await assertFails(addDoc(fx(anon()), ev()));
+  await assertFails(addDoc(fx(as('alice')), ev({ uid: 'bob' })));
+  for (const bad of [{ k: 'x' }, { dx: 5 }, { f: 2 }, { x: 9999 }, { extra: 1 }, { createdAt: new Date(0) }]) await assertFails(addDoc(fx(as('alice')), ev(bad)));
+  await assertSucceeds(getDocs(fx(as('bob'))));
+  await assertFails(getDocs(fx(anon())));
+  const snap = await getDocs(fx(as('bob')));
+  await assertFails(updateDoc(snap.docs[0].ref, { k: 'p' }));
+  await assertFails(deleteDoc(doc(as('bob'), 'lobbies', 'main', 'fx', snap.docs[0].id)));
+  await assertSucceeds(deleteDoc(doc(as('alice'), 'lobbies', 'main', 'fx', snap.docs[0].id)));
+  await assertSucceeds(deleteDoc(doc(admin(), 'lobbies', 'main', 'fx', snap.docs[1].id)));
 });

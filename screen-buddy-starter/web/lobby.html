@@ -34,7 +34,7 @@
       <h1 id="g-h" class="g-title">Mothership <em>Lobby</em></h1>
 
       <div class="g-frame" id="frame">
-        <canvas id="lobby" width="960" height="560" tabindex="0" role="application" aria-label="Mothership lobby. Walk with WASD or the arrow keys, or click the deck. G waves. Press Enter to chat."></canvas>
+        <canvas id="lobby" width="960" height="560" tabindex="0" role="application" aria-label="Mothership lobby. WASD moves, the mouse aims and fires, right-click punches, Space jumps, R fires the grapple, G waves, Enter opens chat."></canvas>
       </div>
 
       <div class="l-row">
@@ -54,14 +54,26 @@
         <button type="submit" class="btn small">Send</button>
       </form>
 
-      <div class="g-keys">
-        <div><span class="mono">Move</span><b>Walk the deck</b><p>WASD or the arrow keys, a controller stick, or click anywhere on the deck to walk there.</p></div>
-        <div><span class="mono">G / Wave</span><b>Say hello</b><p>Other players see you wave. Your robot's colour is yours alone.</p></div>
-        <div><span class="mono">Enter</span><b>Text chat</b><p>Your words show above your head and in the log. Press Esc to go back to walking.</p></div>
-        <div><span class="mono">Not signed in?</span><b>Preview</b><p>You can look around with three simulated visitors. Sign in with Google to meet real players.</p></div>
+      <div class="g-bar" role="group" aria-label="Touch and button controls">
+        <button type="button" class="btn" id="b-fire">Laser</button>
+        <button type="button" class="btn" id="b-punch">Punch</button>
+        <button type="button" class="btn" id="b-jump">Jump</button>
+        <button type="button" class="btn" id="b-dash">Dash</button>
+        <button type="button" class="btn" id="b-hook">Hook</button>
+        <button type="button" class="btn" id="b-sound" aria-pressed="true">Sound on</button>
       </div>
 
-      <p class="note">Voice chat, invites and online matches are planned and not built yet. Chat is text only for now and is not moderated, so keep it friendly. RAVEN-1 is a concept robot.</p>
+      <div class="g-keys">
+        <div><span class="mono">Keyboard + mouse</span><b>Move, aim, fire</b><p>WASD moves. The mouse aims and left-click fires: hold to charge a piercing super blast. Right-click or E punches. Shift dashes.</p></div>
+        <div><span class="mono">Moon Pit moves</span><b>Jump, flip, grapple</b><p>Space jumps. Tap again in the air for a double jump, a third quick tap for a backflip you cannot be hit during. R (or middle-click) fires the grapple: it latches onto the nearest enemy or the holo table and reels you in.</p></div>
+        <div><span class="mono">Controller</span><b>Pad ready</b><p>Left stick moves, right stick aims. RT fires, X punches, A jumps (tap for double jump and flip), B dashes, LT fires the grapple.</p></div>
+        <div><span class="mono">Chat and waves</span><b>Enter and G</b><p>Enter opens text chat and Esc goes back to fighting. G waves. Signed-out visitors spar with three bots; sign in to meet real players.</p></div>
+      </div>
+
+      <h2 class="g-h2">Garage</h2>
+      <div id="garage" class="garage"></div>
+
+      <p class="note">Fighting here is casual sparring: each player’s own browser decides hits on their robot, so it is not ranked or cheat-proof. Voice chat, invites and ranked matches are planned and not built yet. Chat is text only and is not moderated, so keep it friendly. RAVEN-1 is a concept robot.</p>
     </section>
   </main>
 
