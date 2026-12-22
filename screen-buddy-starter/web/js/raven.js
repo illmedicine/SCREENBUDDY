@@ -18,17 +18,20 @@ const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = (
 async function start() {
   const kit = await (await fetch(DIR + 'face.json')).json();
   const names = [...new Set(Object.values(MOOD_FRAME))];
-  const [frames, mouths, blink] = await Promise.all([
+  const [frames, blink] = await Promise.all([
     Promise.all(names.map(n => img(DIR + n + '.webp'))).then(a => Object.fromEntries(names.map((n, i) => [n, a[i]]))),
-    Promise.all(kit.mouth.frames.map(f => img(DIR + f.file))),
     img(DIR + kit.eyes.frames[0]),
   ]);
-  const opens = kit.mouth.frames.map(f => f.O);
+  // the speaking reel: 104 frames of real video of her talking, loaded in the background
+  const reel = []; const SPEAK_N = 104;
+  const loadReel = () => { for (let i = 0; i < SPEAK_N; i++) img(DIR + 'speak/' + String(i).padStart(3, '0') + '.webp').then(m => { reel[i] = m; got++; }).catch(() => {}); };
+  (window.requestIdleCallback || (f => setTimeout(f, 600)))(loadReel);
+  let vPos = 0, got = 0;
   const ctx = canvas.getContext('2d');
   const tmp = document.createElement('canvas'); const tctx = tmp.getContext('2d');
 
   let mood = 'neutral', prev = 'neutral', fade = 1, talking = false, auto = !reduced;
-  let mA = -1, mB = -1, mFade = 1, nextPick = 0, speak = 0, level = 0, blinkT = -1, nextBlink = 1.6;
+  let speak = 0, level = 0, blinkT = -1, nextBlink = 1.6;
 
   function setMood(m) {
     if (m === mood) return;
@@ -80,14 +83,7 @@ async function start() {
     const lvTarget = talking ? Math.min(1, Math.max(0, Math.abs(Math.sin(t * 7.3) * Math.sin(t * 2.1 + 1)) * 1.5 - 0.08)) : 0;
     speak += ((talking ? 1 : 0) - speak) * Math.min(1, dt * 9);
     level += (lvTarget - level) * (lvTarget > level ? .7 : .4);
-    if (t > nextPick) {
-      const target = 70 + level * 880;
-      const c = opens.map((o, i) => [Math.abs(o - target), i]).sort((a, b) => a[0] - b[0]).slice(0, 3);
-      const pick = c[(Math.random() * c.length) | 0][1];
-      if (pick !== mA) { mB = mA; mA = pick; mFade = 0; }
-      nextPick = t + .05 + Math.random() * .07;
-    }
-    mFade = Math.min(1, mFade + dt / .06);
+    vPos += dt * 24 * (0.3 + 1.3 * Math.min(1, level * 1.4));   // the reel slows through pauses and runs full speed on words
     if (blinkT < 0 && t > nextBlink) { blinkT = 0; nextBlink = t + 2.4 + Math.random() * 3.6; }
     let bl = 0;
     if (blinkT >= 0) { blinkT += dt; const q = blinkT / .18; bl = q < .4 ? q / .4 : Math.max(0, 1 - (q - .4) / .6); if (q >= 1) blinkT = -1; }
@@ -99,18 +95,16 @@ async function start() {
     ctx.translate(W / 2, H * .9); ctx.rotate(sway); ctx.scale(1 + Math.sin(t * 1.6) * .004, 1 + Math.sin(t * 1.6) * .004); ctx.translate(-W / 2, -H * .9);
     ctx.drawImage(frames[MOOD_FRAME[prev]], 0, 0, W, H);
     ctx.globalAlpha = fade; ctx.drawImage(frames[MOOD_FRAME[mood]], 0, 0, W, H); ctx.globalAlpha = 1;
-    const keep = ['neutral', 'happy', 'curious', 'surprised', 'determined'].includes(mood) ? 1 : .8;
-    if (speak > .02 && mA >= 0) {
-      if (mB >= 0 && mFade < 1) patch(mouths[mB], kit.mouth, speak * keep);
-      patch(mouths[mA], kit.mouth, speak * keep * (mB >= 0 ? mFade : 1));
-    }
-    patch(blink, kit.eyes, bl);
+    const ready = got === SPEAK_N;
+    const vis = ready ? speak : 0;
+    if (vis > .02) { ctx.globalAlpha = vis; ctx.drawImage(reel[Math.floor(vPos) % SPEAK_N], 0, 0, W, H); ctx.globalAlpha = 1; }
+    if (vis < .3) patch(blink, kit.eyes, bl * (1 - vis / .3));
     ctx.restore();
   }
   requestAnimationFrame(frame);
 
   chips.forEach(c => c.addEventListener('click', () => { auto = false; setMood(c.dataset.mood); say(''); }));
-  talkBtn.addEventListener('click', () => { auto = false; setTalk(!talking); if (talking) say('\u2026'); });
+  talkBtn.addEventListener('click', () => { auto = false; setTalk(!talking); if (talking) { say('\u2026'); vPos = Math.random() * SPEAK_N; } });
   setMood('neutral'); chips[0].setAttribute('aria-pressed', 'true');
   if (reduced) { ctx.drawImage(frames.neutral, 0, 0, canvas.width, canvas.height); }
 }
