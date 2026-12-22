@@ -58,6 +58,14 @@ function shoot(r, tx, ty) {
   A.shots.push({ x: hx, y: r.y, z: 120, vx: dx / d * sp, vy: dy / d * sp, dmg: r.st.laser, o: r, life: r.st.range / sp, big: r.st.laser > 14 });
   r.face = dx >= 0 ? 1 : -1; r.recoil = .12; sfx.laser(); burst(hx, r.y, 130, 3, '#ff9b9b', 60);
 }
+const CHARGE_FULL = 1.3;
+function superBlast(r, c) {
+  if (!r.alive || r.lcd > 0) return; const f = clamp(c / CHARGE_FULL, .25, 1); r.lcd = r.st.lcd * 1.8;
+  const hx = r.x + r.face * 10, dx = r.aim.x - hx, dy = r.aim.y - r.y, d = Math.hypot(dx, dy) || 1, sp = 980;
+  A.shots.push({ x: hx, y: r.y, z: 120, vx: dx / d * sp, vy: dy / d * sp, dmg: r.st.laser * (1.2 + 4.4 * f), o: r, life: r.st.range * (1.2 + .5 * f) / sp, big: true, w: 10 + 16 * f, pierce: true, hit: new Set(), kb: 1.5 + 2 * f });
+  r.face = dx >= 0 ? 1 : -1; r.recoil = .3; A.shake = Math.max(A.shake, .1 + .22 * f); sfx.superBlast(f); burst(hx, r.y, 130, 12 + (f * 22) | 0, '#ffb454', 200);
+  r.kx -= dx / d * 120 * f; r.ky -= dy / d * 120 * f; if (f > .9) pop(r.x, r.y, 230, 'SUPER BLAST', '#ffb454');
+}
 function punch(r) {
   if (r.pcd > 0 || !r.alive) return; r.pcd = r.st.pcd; r.punchT = .22; sfx.jump();
   for (const o of A.rs) if (o !== r && o.alive) {
@@ -96,7 +104,7 @@ function readPad() {
   pad.prev = g.buttons.map(x => x.pressed); return o;
 }
 const bind = (id, down) => { const b = document.getElementById(id); if (b) b.addEventListener('pointerdown', e => { e.preventDefault(); sfx.unlock(); if (A.mode !== 'play') start(); else down(); }); };
-bind('b-jump', () => jump(P())); bind('b-punch', () => punch(P())); bind('b-dash', () => dash(P(), mvx(), mvy())); bind('b-fire', () => shoot(P(), P().aim.x, P().aim.y));
+bind('b-jump', () => jump(P())); bind('b-punch', () => punch(P())); bind('b-dash', () => dash(P(), mvx(), mvy())); let btnFire = false; { const b = document.getElementById('b-fire'); b.addEventListener('pointerdown', e => { e.preventDefault(); sfx.unlock(); if (A.mode !== 'play') start(); else btnFire = true; }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { btnFire = false; }); }
 const sb = document.getElementById('b-sound'); sb.addEventListener('click', () => { const v = sb.getAttribute('aria-pressed') !== 'true'; sfx.setOn(v); sfx.unlock(); sb.setAttribute('aria-pressed', String(v)); sb.textContent = v ? 'Sound on' : 'Sound off'; });
 
 // ---------- AI ----------
@@ -112,7 +120,9 @@ function think(r, dt) {
   else if (d > want + 25) { mx = nx; my = ny; } else if (d < want - 40) { mx = -nx; my = -ny; }
   mx += -ny * ai.strafe * .7; my += nx * ai.strafe * .7;
   if (ai.jump && r.z <= 0) { jump(r); ai.jump = false; }
-  if (d < r.st.range * .9 && Math.random() < dt * 3.2) shoot(r, r.aim.x, r.aim.y);
+  if (r.botCharge > 0) { r.botCharge -= dt; r.charge = (r.charge || 0) + dt; if (r.botCharge <= 0) { superBlast(r, r.charge); r.charge = 0; } }
+  else if (d > 140 && d < r.st.range * 1.1 && r.lcd <= 0 && Math.random() < dt * .35) r.botCharge = .7 + Math.random() * .6;
+  else if (d < r.st.range * .9 && Math.random() < dt * 3.2) shoot(r, r.aim.x, r.aim.y);
   if (d < 64 && Math.random() < dt * 3) punch(r);
   if (r.hp < r.st.hp * .4 && Math.random() < dt * .8) dash(r, -nx, -ny);
   return { mx, my };
@@ -139,7 +149,10 @@ function update(dt) {
         const half = 95 * A.cam.z, w = unproj(ptr.x, ptr.y + half); let best = null, bd = 1e9;
         for (const o of A.rs) if (o !== p && o.alive) { const sp = proj(o.x, o.y, o.z), d = Math.hypot(ptr.x - sp.x, ptr.y - (sp.y - half)); if (d < 80 * A.cam.z + 20 && d < bd) { bd = d; best = o; } }
         p.aim = best ? { x: best.x, y: best.y } : { x: clamp(w.x, 0, BW), y: clamp(w.y, 0, BH) }; p.face = p.aim.x >= p.x ? 1 : -1; }
-      if (ptr.down || gp.fire || keys['f']) shoot(p, p.aim.x, p.aim.y);
+      const fireDown = ptr.down || gp.fire || keys['f'] || btnFire;
+      if (fireDown) { p.charge = (p.charge || 0) + pdt * (p.od > 0 ? 1.6 : 1); if (p.charge > .3 && p.charge - pdt * 1.6 <= .3) sfx.pull(); if (p.charge > .3 && Math.floor(p.charge * 9) !== Math.floor((p.charge - pdt) * 9)) sfx.charge(Math.min(1, p.charge / 1.3)); }
+      else if (p.charge) { if (p.charge < .3) shoot(p, p.aim.x, p.aim.y); else superBlast(p, p.charge); p.charge = 0; }
+      if (!p.alive) p.charge = 0;
     }
     for (const r of A.rs) if (r.alive && !r.human) r.in = think(r, pdt);
     for (const r of A.rs) {
@@ -162,7 +175,7 @@ function update(dt) {
     for (const s of A.shots) {
       s.life -= pdt; s.x += s.vx * pdt; s.y += s.vy * pdt;
       for (const k of rocks) if (Math.hypot(s.x - k.x, s.y - k.y) < k.r && s.z < 60 + 1000) { s.life = 0; burst(s.x, s.y, s.z, 6, '#ffb454', 90); sfx.spark(); }
-      for (const r of A.rs) if (r !== s.o && r.alive && Math.hypot(s.x - r.x, s.y - r.y) < 26 && r.z < 90) { if (damage(r, s.dmg, s.o, 'laser')) s.life = 0; }
+      for (const r of A.rs) if (r !== s.o && r.alive && Math.hypot(s.x - r.x, s.y - r.y) < 26 && r.z < 90) { if (s.hit && s.hit.has(r)) continue; if (damage(r, s.dmg, s.o, 'laser', s.kb || 1)) { if (s.pierce) s.hit.add(r); else s.life = 0; } }
       if (s.x < 0 || s.x > BW || s.y < 0 || s.y > BH) s.life = 0;
     }
     A.shots = A.shots.filter(s => s.life > 0);
@@ -215,6 +228,8 @@ function drawBot(r) {
   void spd;
   drawRobot(ctx, { p, wx: 0, wy: -8 * SC, SC, head, roll: r.roll, health: r.health, alpha: r.inv > 0 && !r.human ? .75 : 1, t: A.t, glow: r.lcd > r.st.lcd * .6 });
   ctx.restore();
+  if (r.charge > .3) { const f = clamp(r.charge / CHARGE_FULL, 0, 1), hx = s.x + r.face * 8 * k * 3, hy = s.y - 165 * k; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, (14 + 34 * f) * A.cam.z); g.addColorStop(0, f >= 1 ? 'rgba(255,245,220,.95)' : 'rgba(255,200,120,.85)'); g.addColorStop(1, 'rgba(255,120,60,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, (14 + 34 * f) * A.cam.z, 0, 7); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = f >= 1 ? '#fff3d6' : '#ffb454'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y - 90 * k, (40 + 8 * Math.sin(A.t * 30)) * A.cam.z * f + 8, 0, 7); ctx.stroke(); }
   const bw = 50 * A.cam.z, bx = s.x - bw / 2, by = s.y - 170 * k - 12; ctx.fillStyle = 'rgba(190,215,235,.15)'; ctx.fillRect(bx, by, bw, 4);
   ctx.fillStyle = r.human ? '#8ff3ff' : '#ff9b9b'; ctx.fillRect(bx, by, bw * clamp(r.hp / r.st.hp, 0, 1), 4);
   ctx.font = '9px ui-monospace,Consolas,monospace'; ctx.textAlign = 'center'; ctx.fillStyle = r.od > 0 ? '#ffb454' : '#8a97a6'; ctx.fillText(r.name + (r.od > 0 ? '  OVERDRIVE' : r.cores ? '  ' + '◆'.repeat(r.cores) : ''), s.x, by - 4);
@@ -225,7 +240,7 @@ function draw() {
   for (const c of A.cores) { const s = proj(c.x, c.y, 20 + Math.sin(A.t * 3 + c.ph) * 8); ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(A.t * 2); ctx.fillStyle = '#8ff3ff'; ctx.shadowColor = '#8ff3ff'; ctx.shadowBlur = 16; const q = 9 * A.cam.z; ctx.fillRect(-q, -q, q * 2, q * 2); ctx.restore(); }
   for (const it of A.items) { const s = proj(it.x, it.y, 18); ctx.fillStyle = '#4fdc90'; ctx.shadowColor = '#4fdc90'; ctx.shadowBlur = 12; const q = 8 * A.cam.z; ctx.fillRect(s.x - q, s.y - q / 3, q * 2, q * 2 / 3); ctx.fillRect(s.x - q / 3, s.y - q, q * 2 / 3, q * 2); ctx.shadowBlur = 0; }
   const draws = [...rocks.map(k => ({ y: k.y, f: () => drawRock(k) })), ...A.rs.filter(r => r.alive).map(r => ({ y: r.y, f: () => drawBot(r) }))].sort((a, b) => a.y - b.y); for (const d of draws) d.f();
-  for (const s of A.shots) { const p = proj(s.x, s.y, s.z), q = proj(s.x - s.vx * .035, s.y - s.vy * .035, s.z); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,107,107,.4)'; ctx.lineWidth = (s.big ? 10 : 6) * A.cam.z; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = (s.big ? 3 : 2) * A.cam.z; ctx.stroke(); }
+  for (const s of A.shots) { const p = proj(s.x, s.y, s.z), q = proj(s.x - s.vx * (s.pierce ? .09 : .035), s.y - s.vy * (s.pierce ? .09 : .035), s.z); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,107,107,.4)'; ctx.lineWidth = (s.w || (s.big ? 10 : 6)) * A.cam.z; if (s.pierce) ctx.strokeStyle = 'rgba(255,180,84,.55)'; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.strokeStyle = s.pierce ? '#fff3d6' : '#fff'; ctx.lineWidth = (s.pierce ? s.w * .35 : s.big ? 3 : 2) * A.cam.z; ctx.stroke(); }
   for (const f of A.fx) { const p = proj(f.x, f.y, f.z); ctx.globalAlpha = clamp(f.life * 1.6, 0, 1); ctx.fillStyle = f.col; ctx.fillRect(p.x, p.y, 3, 3); } ctx.globalAlpha = 1;
   ctx.textAlign = 'center'; ctx.font = '600 12px ui-monospace,Consolas,monospace'; for (const q of A.pops) { const p = proj(q.x, q.y, q.z); ctx.globalAlpha = clamp(q.life * 1.5, 0, 1); ctx.fillStyle = q.col; ctx.fillText(q.text, p.x, p.y); } ctx.globalAlpha = 1;
   ctx.restore();
@@ -235,7 +250,8 @@ function draw() {
   ctx.textAlign = 'left'; ctx.font = '600 13px ui-monospace,Consolas,monospace'; ctx.fillStyle = '#eef3f7'; ctx.fillText(`ZOOM ${A.cam.z.toFixed(2)}x   ALIVE ${A.rs.filter(r => r.alive).length}/${A.rs.length}   WINS ${A.wins}`, 20, 28);
   ctx.fillStyle = '#8a97a6'; ctx.font = '11px ui-monospace,Consolas,monospace'; ctx.fillText(pad.on ? 'CONTROLLER CONNECTED' : 'KEYBOARD + MOUSE', 20, 46);
   const p = P(); if (p) { const bx = 20, by = H - 44, bw = 220; ctx.fillStyle = 'rgba(190,215,235,.14)'; ctx.fillRect(bx, by, bw, 8); ctx.fillStyle = p.hp / p.st.hp > .3 ? '#8ff3ff' : '#ff6b6b'; ctx.fillRect(bx, by, bw * clamp(p.hp / p.st.hp, 0, 1), 8);
-    ctx.fillStyle = '#8a97a6'; ctx.fillText(`HULL ${Math.max(0, Math.round(p.hp))}/${Math.round(p.st.hp)}`, bx, by - 6); ctx.fillStyle = 'rgba(190,215,235,.14)'; ctx.fillRect(bx, by + 14, bw, 4); ctx.fillStyle = p.dashCd > 0 ? '#ffb454' : '#8ff3ff'; ctx.fillRect(bx, by + 14, bw * (1 - p.dashCd / (1.4 / p.st.dash)), 4); ctx.fillText('DASH', bx + bw + 8, by + 19); }
+    ctx.fillStyle = '#8a97a6'; ctx.fillText(`HULL ${Math.max(0, Math.round(p.hp))}/${Math.round(p.st.hp)}`, bx, by - 6); ctx.fillStyle = 'rgba(190,215,235,.14)'; ctx.fillRect(bx, by + 14, bw, 4); ctx.fillStyle = p.dashCd > 0 ? '#ffb454' : '#8ff3ff'; ctx.fillRect(bx, by + 14, bw * (1 - p.dashCd / (1.4 / p.st.dash)), 4); ctx.fillText('DASH', bx + bw + 8, by + 19);
+    const cf = clamp((p.charge || 0) / CHARGE_FULL, 0, 1); ctx.fillStyle = 'rgba(190,215,235,.14)'; ctx.fillRect(bx, by + 26, bw, 6); ctx.fillStyle = cf >= 1 ? '#fff3d6' : (p.charge || 0) > .3 ? '#ffb454' : '#6b7a8a'; ctx.fillRect(bx, by + 26, bw * cf, 6); ctx.fillStyle = cf >= 1 ? '#ffb454' : '#8a97a6'; ctx.fillText(cf >= 1 ? 'SUPER BLAST READY: RELEASE' : 'HOLD FIRE TO CHARGE', bx + bw + 8, by + 32); }
   if (A.mode !== 'play') {
     ctx.fillStyle = 'rgba(4,6,10,.62)'; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.fillStyle = '#eef3f7'; ctx.font = '400 56px "Bodoni 72",Didot,Georgia,serif';
     ctx.fillText(A.mode === 'ready' ? 'RAVEN-1 Arena' : A.winner === P() ? 'Last one standing' : 'Knocked out', W / 2, H / 2 - 10); ctx.fillStyle = '#8ff3ff'; ctx.font = '12px ui-monospace,Consolas,monospace';

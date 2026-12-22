@@ -179,6 +179,8 @@ export const sfx = {
   alarm() { osc('square', 880, 880, .12, .035); osc('square', 660, 660, .12, .035, { delay: .16 }); },
   grab() { osc('square', 420, 250, .06, .06); osc('square', 330, 200, .07, .05, { delay: .07 }); noise(.05, .06, { f0: 4000, f1: 1500, type: 'bandpass' }); },
   pull() { servo(120, 300, .55, .06); },
+  charge(l) { osc('sawtooth', 220 + l * 900, 260 + l * 1000, .11, .035, { lp: 3000 }); },
+  superBlast(f) { osc('sawtooth', 1400, 60, .5 + f * .4, .09, { lp: 4000 }); osc('square', 700, 40, .45 + f * .3, .06); noise(.6, .12 + f * .08, { f0: 3500, f1: 120 }); osc('sine', 80, 30, .6, .14); },
   crumble() { noise(.7, .12, { f0: 500, f1: 80 }); osc('sine', 60, 30, .6, .1); },
   tumble() { osc('sine', 150, 50, .25, .1); noise(.3, .1, { f0: 1500, f1: 200 }); sfx.clang(); },
   win() { [523, 659, 784, 1047].forEach((f, i) => osc('triangle', f, f, .3, .07, { delay: i * .12 })); },
