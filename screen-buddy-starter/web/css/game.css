@@ -63,3 +63,6 @@
 .l-form input { flex: 1; min-width: 0; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); padding: 11px 12px; }
 .l-form input:focus { outline: none; border-color: var(--ice); }
 @media (max-width: 700px) { .l-chat { grid-template-columns: 1fr; } }
+
+/* the site-wide .btn sets display, which would otherwise override the hidden attribute (a signed-in player still saw "Sign in") */
+.btn[hidden], .l-row [hidden], .gar-note [hidden] { display: none !important; }

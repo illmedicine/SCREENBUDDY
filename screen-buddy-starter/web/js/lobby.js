@@ -264,13 +264,17 @@ function think(r, dt) {
   if (r.hp < r.st.hp * .4 && Math.random() < dt * .8) dash(r, -nx, -ny);
   return { mx, my };
 }
-const DEMO = [['Nova-7', 'Looking for a sparring partner. Try shooting me.'], ['Kestrel', 'Anyone tried the Springs legs yet? So bouncy.'], ['Orbit', 'Hold fire to charge a super blast.'], ['Nova-7', 'Triple tap space for a backflip.'], ['Kestrel', 'Right-click punches. R fires the grapple.'], ['Orbit', 'Sign in and say hi to real players.']];
-function startPreview() {
-  for (const g of [...ghosts.keys()]) ghosts.delete(g); if (bots.length) return;
-  ['Nova-7', 'Kestrel', 'Orbit'].forEach((n, i) => { const b = mkF(n, randomBuild(), 250 + i * 330, 70 + i * 70, hueOf(n), true); b.ai.chat = 6 + i * 5; b.face = i % 2 ? -1 : 1; bots.push(b); });
+const BOT_NAMES = ['Nova-7', 'Kestrel', 'Orbit', 'Vega', 'Halcyon', 'Rook', 'Ember', 'Cinder', 'Lyra'], ROOM = 10;
+const BOT_LINES = ['Looking for a sparring partner. Try shooting me.', 'Anyone tried the Springs legs yet? So bouncy.', 'Hold fire to charge a super blast.', 'Triple tap space for a backflip.', 'Right-click punches. R fires the grapple.', 'That giant planet never gets old.', 'Sign in and say hi to real players.'];
+// The room always holds ten robots: you, any real players, and bots for the empty spots. Bots stay calm until you shoot or punch.
+function fillBots() {
+  const want = Math.max(0, ROOM - 1 - ghosts.size);
+  while (bots.length > want) bots.pop();
+  while (bots.length < want) { const i = bots.length, n = BOT_NAMES[i % BOT_NAMES.length], b = mkF(n, randomBuild(), 120 + ((i * 197) % 960), 40 + ((i * 83) % 230), hueOf(n), true); b.ai.chat = i < 3 ? 6 + i * 6 : 1e9; b.face = i % 2 ? -1 : 1; bots.push(b); }
   renderWho();
 }
-function stopPreview() { bots.length = 0; renderWho(); }
+function startPreview() { for (const g of [...ghosts.keys()]) ghosts.delete(g); fillBots(); }
+function stopPreview() { fillBots(); }
 
 // ---------- input ----------
 const mvx = () => (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0), mvy = () => (keys['s'] || keys['arrowdown'] ? 1 : 0) - (keys['w'] || keys['arrowup'] ? 1 : 0);
@@ -349,7 +353,7 @@ function step(dt) {
   stepF(me, pdt, me.in?.mx || 0, me.in?.my || 0);
   for (const b of bots) {
     const mv = b.alive ? think(b, pdt) : { mx: 0, my: 0 }; stepF(b, pdt, mv.mx, mv.my);
-    b.ai.chat -= pdt; if (b.ai.chat <= 0 && b.alive) { b.ai.chat = 16 + Math.random() * 14; const l = DEMO.filter(d => d[0] === b.name), [n, t] = l[(Math.random() * l.length) | 0]; say(b, t); addLine(n, t, false, false); }
+    b.ai.chat -= pdt; if (b.ai.chat <= 0 && b.alive) { b.ai.chat = 30 + Math.random() * 25; const tx = BOT_LINES[(Math.random() * BOT_LINES.length) | 0]; say(b, tx); addLine(b.name, tx, false, false); }
   }
   for (const g of ghosts.values()) {
     const px = g.x; g.x += (g.tx - g.x) * Math.min(1, dt * 9); g.y += (g.ty - g.y) * Math.min(1, dt * 9); g.z += (g.tz - g.z) * Math.min(1, dt * 12); g.vx = (g.x - px) / Math.max(dt, .001); g.aimA += (g.taim - g.aimA) * .35;
@@ -371,6 +375,7 @@ function step(dt) {
   let x0 = 1e9, x1 = -1e9; for (const o of list) { x0 = Math.min(x0, o.x); x1 = Math.max(x1, o.x); }
   const z = list.length > 1 ? clamp(740 / Math.max(x1 - x0, 1), .9, 1.4) : 1, half = 480 / (.83 * z), cx = clamp((x0 + x1) / 2, Math.min(half, 600), Math.max(WX - half, 600)), kk = Math.min(1, dt * 3.4);
   cam.x += (cx - cam.x) * kk; cam.z += (z - cam.z) * kk;
+  if (bots.length + ghosts.size !== ROOM - 1) fillBots();
   net?.tick();
 }
 
@@ -382,10 +387,7 @@ function drawRope(ox, oy, oz, tx, ty, tz, t, reel) {
 }
 function drawF(o, isMe) {
   const p = proj(o.x, o.y, 0), k = p.k, lift = o.z * k, bodyY = p.y - lift;
-  const pr = 60 * k * 1.9, pc = isMe ? '125,233,255' : '170,205,255', sh = clamp(1 - o.z / 420, .4, 1);   // holo pad
-  ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, .3); const pg = ctx.createRadialGradient(0, 0, pr * .2, 0, 0, pr * 1.5); pg.addColorStop(0, `rgba(${pc},.5)`); pg.addColorStop(1, `rgba(${pc},0)`); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0, 0, pr * 1.5, 0, 7); ctx.fill();
-  ctx.fillStyle = 'rgba(8,20,32,.92)'; ctx.beginPath(); ctx.arc(0, 0, pr, 0, 7); ctx.fill(); ctx.strokeStyle = `rgba(${pc},.95)`; ctx.lineWidth = 4; ctx.stroke(); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, pr * .7, 0, 7); ctx.stroke(); ctx.restore();
-  if (o.alive) { const bm = ctx.createLinearGradient(0, p.y - 150 * k, 0, p.y); bm.addColorStop(0, `rgba(${pc},0)`); bm.addColorStop(1, `rgba(${pc},.16)`); ctx.fillStyle = bm; ctx.beginPath(); ctx.moveTo(p.x - pr * .8, p.y); ctx.lineTo(p.x - pr * .45, p.y - 150 * k); ctx.lineTo(p.x + pr * .45, p.y - 150 * k); ctx.lineTo(p.x + pr * .8, p.y); ctx.fill(); }
+  const sh = clamp(1 - o.z / 420, .4, 1);
   ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 3, 30 * k * 3.4 * sh, 8 * k * 3.4 * sh, 0, 0, 7); ctx.fill();
   const pose = { ...poseAt(!o.alive ? 3 : o.z > 4 ? .5 : 0) };
   if (o.alive) { pose.q = clamp((o.vx || 0) * o.face / 240, -1, 1) * 8; if (o.punchT > 0 || o.hook || o.hookMiss || o.rope) { pose.a1 = 100; pose.a2 = 100; } else if (o.waveT > 0) { pose.a1 = 150 + Math.sin(T * 14) * 22; pose.a2 = 172; } }
