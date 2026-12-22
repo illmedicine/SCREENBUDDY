@@ -11,6 +11,7 @@ rules_version = '2';
 //                                     created in the same write that spends one buddy from the wallet for it. The video
 //                                     link can never be changed afterwards (a new video is a new, paid character).
 //   users/{uid}/robot/main            their RAVEN-1 garage build (head, torso, arms, legs part ids). Owner only.
+//   lobbies/main/players, lobbies/main/chat   the Mothership lobby (see the lobby section below). Signed-in players only.
 //   users/{uid}/favorites/{fid}       creators they starred. Owner only.
 //   buddies/{id}                      the shared collection's settings (hidden, creator link). Everyone reads, admin writes.
 //   config/site                       featured buddy and test-payment switch. Everyone reads, admin writes.
@@ -141,6 +142,57 @@ service cloud.firestore {
           && validLink(request.resource.data.link) && request.resource.data.link != ''
           && request.resource.data.createdAt == request.time;
       }
+    }
+
+    // ---- lobby ------------------------------------------------------------------------------------------------------
+    // The Mothership lobby (screen-buddy-starter/web/lobby.html). Signed-in players only.
+    //   lobbies/main/players/{uid}  where a player stands: written only by that player, name taken from their profile when
+    //                               they arrive and unchangeable after, deleted when they leave. `t` is the last heartbeat.
+    //   lobbies/main/chat/{id}      one chat line: 1 to 200 characters, `name` must be the sender's profile name.
+    //                               Nobody edits a line; only the admin removes one.
+
+    function playerOk(d) {
+      let f = ['name', 'x', 'y', 'face', 'hue', 'wave', 'head', 'torso', 'arms', 'legs', 't'];
+      return d.keys().hasOnly(f) && d.keys().hasAll(f)
+        && validName(d.name)
+        && d.x is number && d.x >= 0 && d.x <= 1200
+        && d.y is number && d.y >= 0 && d.y <= 260
+        && (d.face == 1 || d.face == -1)
+        && d.hue is int && d.hue >= 0 && d.hue < 360
+        && d.wave is int && d.wave >= 0 && d.wave <= 1000000
+        && d.head is string && d.head.matches('h-[a-z]{2,8}')
+        && d.torso is string && d.torso.matches('t-[a-z]{2,8}')
+        && d.arms is string && d.arms.matches('a-[a-z]{2,8}')
+        && d.legs is string && d.legs.matches('l-[a-z]{2,8}')
+        && d.t == request.time;
+    }
+
+    function profileName(uid) {
+      let p = /databases/$(database)/documents/users/$(uid);
+      return exists(p) ? get(p).data.displayName : '';
+    }
+
+    match /lobbies/{lid}/players/{uid} {
+      allow read: if request.auth != null && lid == 'main';
+      allow create: if isSelf(uid) && lid == 'main' && playerOk(request.resource.data)
+        && request.resource.data.name == profileName(uid);
+      allow update: if isSelf(uid) && lid == 'main' && playerOk(request.resource.data)
+        && request.resource.data.name == resource.data.name;
+      allow delete: if isSelf(uid) || isAdmin();
+    }
+
+    match /lobbies/{lid}/chat/{mid} {
+      allow read: if request.auth != null && lid == 'main';
+      allow create: if request.auth != null && lid == 'main'
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'text', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name == profileName(request.auth.uid)
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 200
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     // The admin lists every user's characters with a collection-group query.

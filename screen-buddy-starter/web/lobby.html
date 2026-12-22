@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mothership Lobby | ScreenBuddy AI</title>
+  <meta name="description" content="Drive the RAVEN-1 robot with your mouse. Jump, duck and blast obstacles with the head-unit laser.">
+  <meta name="theme-color" content="#04060a">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="stylesheet" href="css/lab.css">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/lab-account.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="./" aria-label="ScreenBuddy AI home"><i></i><span>ScreenBuddy <b>AI</b></span></a>
+    <nav aria-label="Sections">
+      <a href="./">Home</a>
+      <a href="game.html">Run</a>
+      <a href="pit.html">Moon Pit</a>
+      <a href="arena.html">Arena</a>
+      <a href="lobby.html">Lobby</a>
+      <a href="./#robot">RAVEN-1</a>
+      <a href="./#get">Get it</a>
+    </nav>
+    <div id="account" class="account" hidden></div>
+  </header>
+
+  <main id="main">
+    <section class="g-wrap" aria-labelledby="g-h">
+      <p class="mono"><b>●</b> Social hub &nbsp;/&nbsp; Multiplayer &nbsp;/&nbsp; <a href="arena.html">Arena</a> &nbsp;/&nbsp; <a href="game.html">Run</a> &nbsp;/&nbsp; <a href="pit.html">Moon Pit</a></p>
+      <h1 id="g-h" class="g-title">Mothership <em>Lobby</em></h1>
+
+      <div class="g-frame" id="frame">
+        <canvas id="lobby" width="960" height="560" tabindex="0" role="application" aria-label="Mothership lobby. Walk with WASD or the arrow keys, or click the deck. G waves. Press Enter to chat."></canvas>
+      </div>
+
+      <div class="l-row">
+        <p class="mono l-status" id="l-status" role="status">Connecting...</p>
+        <button type="button" class="btn small" id="l-signin">Sign in with Google</button>
+        <button type="button" class="btn small" id="l-wave">Wave</button>
+        <a class="btn small" href="arena.html">Go to the Arena</a>
+      </div>
+
+      <div class="l-chat">
+        <div class="l-log" id="l-log" role="log" aria-live="polite" aria-label="Lobby chat"></div>
+        <div class="l-side"><span class="mono">On the deck</span><ul id="l-who"></ul></div>
+      </div>
+      <form id="l-form" class="l-form" autocomplete="off">
+        <label class="mono" for="l-text">Chat</label>
+        <input id="l-text" type="text" maxlength="200" placeholder="Sign in to chat">
+        <button type="submit" class="btn small">Send</button>
+      </form>
+
+      <div class="g-keys">
+        <div><span class="mono">Move</span><b>Walk the deck</b><p>WASD or the arrow keys, a controller stick, or click anywhere on the deck to walk there.</p></div>
+        <div><span class="mono">G / Wave</span><b>Say hello</b><p>Other players see you wave. Your robot's colour is yours alone.</p></div>
+        <div><span class="mono">Enter</span><b>Text chat</b><p>Your words show above your head and in the log. Press Esc to go back to walking.</p></div>
+        <div><span class="mono">Not signed in?</span><b>Preview</b><p>You can look around with three simulated visitors. Sign in with Google to meet real players.</p></div>
+      </div>
+
+      <p class="note">Voice chat, invites and online matches are planned and not built yet. Chat is text only for now and is not moderated, so keep it friendly. RAVEN-1 is a concept robot.</p>
+    </section>
+  </main>
+
+  <footer>
+    <a class="mono" href="https://www.illyrobotic-ai.com/" target="_blank" rel="noopener">Powered by <b>Illy Robotic Instruments</b></a>
+    <nav class="links mono" aria-label="More"><a href="./">ScreenBuddy AI</a></nav>
+  </footer>
+  <script type="module" src="js/account.js"></script>
+  <script type="module" src="js/lobby.js"></script>
+</body>
+</html>

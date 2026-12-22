@@ -4,6 +4,7 @@ import test, { before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import {
+  query, where, orderBy, limit, Timestamp, addDoc,
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, collection, collectionGroup, serverTimestamp, increment,
 } from 'firebase/firestore';
 import { Wallet } from '../screen-buddy-starter/web/js/billing.js';
@@ -261,4 +262,65 @@ test('robot build: unknown fields, wrong slots, bad ids, other documents and del
   await assertFails(setDoc(doc(me, 'users', 'alice', 'robot', 'other'), robot()));
   await assertSucceeds(setDoc(doc(me, 'users', 'alice', 'robot', 'main'), robot()));
   await assertFails(deleteDoc(doc(me, 'users', 'alice', 'robot', 'main')));
+});
+
+// ---- Mothership lobby ----------------------------------------------------------------------------------------------
+
+const withProfile = (uid, displayName) => env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'users', uid), { displayName, photoURL: '' }));
+const player = (extra = {}) => ({ name: 'Alice', x: 300, y: 120, face: 1, hue: 40, wave: 0, head: 'h-pulse', torso: 't-core', arms: 'a-servo', legs: 'l-tread', t: serverTimestamp(), ...extra });
+const lobbyPlayer = (db, uid) => doc(db, 'lobbies', 'main', 'players', uid);
+
+test('lobby: players need to be signed in, and only write their own spot', async () => {
+  await withProfile('alice', 'Alice');
+  await assertSucceeds(setDoc(lobbyPlayer(as('alice'), 'alice'), player()));
+  await assertFails(setDoc(lobbyPlayer(anon(), 'alice'), player()));
+  await assertFails(setDoc(lobbyPlayer(as('bob'), 'alice'), player()));
+  await assertFails(getDocs(collection(anon(), 'lobbies', 'main', 'players')));
+  await assertSucceeds(getDocs(collection(as('bob'), 'lobbies', 'main', 'players')));
+  await assertFails(setDoc(doc(as('alice'), 'lobbies', 'other', 'players', 'alice'), player()));
+});
+
+test('lobby: the name comes from the profile and cannot be changed or faked', async () => {
+  await withProfile('alice', 'Alice');
+  await assertFails(setDoc(lobbyPlayer(as('alice'), 'alice'), player({ name: 'Admin' })));
+  await assertSucceeds(setDoc(lobbyPlayer(as('alice'), 'alice'), player()));
+  await assertFails(updateDoc(lobbyPlayer(as('alice'), 'alice'), { name: 'Admin', t: serverTimestamp() }));
+  await assertSucceeds(updateDoc(lobbyPlayer(as('alice'), 'alice'), { x: 310, y: 118, face: -1, wave: 1, t: serverTimestamp() }));
+});
+
+test('lobby: position, build and heartbeat values are checked', async () => {
+  await withProfile('alice', 'Alice');
+  for (const bad of [{ x: 5000 }, { y: -4 }, { face: 0 }, { hue: 400 }, { wave: -1 }, { head: 't-core' }, { legs: '<b>' }, { extra: 1 }, { t: new Date(0) }]) {
+    await assertFails(setDoc(lobbyPlayer(as('alice'), 'alice'), player(bad)));
+  }
+  await assertSucceeds(setDoc(lobbyPlayer(as('alice'), 'alice'), player()));
+});
+
+test('lobby: leaving deletes your own spot only; the page query for recent players works', async () => {
+  await withProfile('alice', 'Alice'); await withProfile('bob', 'Bob');
+  await assertSucceeds(setDoc(lobbyPlayer(as('alice'), 'alice'), player()));
+  await assertSucceeds(setDoc(lobbyPlayer(as('bob'), 'bob'), player({ name: 'Bob' })));
+  const recent = query(collection(as('alice'), 'lobbies', 'main', 'players'), where('t', '>', Timestamp.fromMillis(Date.now() - 60000)));
+  await assertSucceeds(getDocs(recent));
+  await assertFails(deleteDoc(lobbyPlayer(as('alice'), 'bob')));
+  await assertSucceeds(deleteDoc(lobbyPlayer(as('alice'), 'alice')));
+});
+
+test('lobby chat: signed in, your own profile name, 1 to 200 characters, no edits', async () => {
+  await withProfile('alice', 'Alice');
+  const line = (extra = {}) => ({ uid: 'alice', name: 'Alice', text: 'hello', createdAt: serverTimestamp(), ...extra });
+  const chat = db => collection(db, 'lobbies', 'main', 'chat');
+  await assertSucceeds(addDoc(chat(as('alice')), line()));
+  await assertFails(addDoc(chat(anon()), line()));
+  await assertFails(addDoc(chat(as('alice')), line({ uid: 'bob' })));
+  await assertFails(addDoc(chat(as('alice')), line({ name: 'Admin' })));
+  await assertFails(addDoc(chat(as('alice')), line({ text: '' })));
+  await assertFails(addDoc(chat(as('alice')), line({ text: 'x'.repeat(201) })));
+  await assertSucceeds(addDoc(chat(as('alice')), line({ text: 'x'.repeat(200) })));
+  await assertFails(addDoc(chat(as('alice')), line({ createdAt: new Date(0) })));
+  const feed = query(chat(as('bob')), orderBy('createdAt', 'desc'), limit(40));
+  const snap = await assertSucceeds(getDocs(feed));
+  await assertFails(updateDoc(snap.docs[0].ref, { text: 'edited' }));
+  await assertFails(deleteDoc(snap.docs[0].ref));
+  await assertSucceeds(deleteDoc(doc(admin(), 'lobbies', 'main', 'chat', snap.docs[0].id)));
 });
