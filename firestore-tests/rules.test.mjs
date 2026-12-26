@@ -341,3 +341,28 @@ test('lobby fight actions: sender only, known kinds, sane numbers, no edits, sen
   await assertSucceeds(deleteDoc(doc(as('alice'), 'lobbies', 'main', 'fx', snap.docs[0].id)));
   await assertSucceeds(deleteDoc(doc(admin(), 'lobbies', 'main', 'fx', snap.docs[1].id)));
 });
+
+test('Raven memory: only its owner, at most 30 days, known fields', async () => {
+  const day = 86400000, now = Date.now();
+  const note = (extra = {}) => ({ text: 'lunch on Friday', at: Timestamp.fromMillis(now), expireAt: Timestamp.fromMillis(now + 30 * day), ...extra });
+  for (const kind of ['overheard', 'insights']) {
+    const mine = db => doc(db, 'users', 'alice', kind, 'a1');
+    await assertSucceeds(setDoc(mine(as('alice')), note()));
+    await assertSucceeds(setDoc(mine(as('alice')), note({ text: 'edited' })));
+    await assertSucceeds(getDoc(mine(as('alice'))));
+    for (const other of [as('bob'), anon(), admin()]) {
+      await assertFails(getDoc(mine(other)));
+      await assertFails(setDoc(mine(other), note()));
+      await assertFails(deleteDoc(mine(other)));
+    }
+    for (const bad of [{ text: '' }, { text: 'x'.repeat(4001) }, { expireAt: Timestamp.fromMillis(now + 31 * day) }, { at: Timestamp.fromMillis(now + 3 * day) }, { extra: 1 }]) {
+      await assertFails(setDoc(mine(as('alice')), note(bad)));
+    }
+    await assertSucceeds(deleteDoc(mine(as('alice'))));
+  }
+  const line = doc(as('alice'), 'users', 'alice', 'overheard', 'a2');
+  await assertSucceeds(setDoc(line, note({ kind: 'tv', title: 'The news' })));
+  await assertFails(setDoc(line, note({ kind: 'other' })));
+  await assertFails(setDoc(line, note({ title: 'x'.repeat(121) })));
+  await assertFails(setDoc(doc(as('alice'), 'users', 'alice', 'insights', 'a2'), note({ kind: 'tv' })));
+});

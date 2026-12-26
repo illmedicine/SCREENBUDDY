@@ -73,6 +73,20 @@ service cloud.firestore {
         && d.updatedAt == request.time;
     }
 
+    function memoryOk(d, max) {
+      return d.keys().hasOnly(['text', 'at', 'expireAt']) && d.keys().hasAll(['text', 'at', 'expireAt'])
+        && d.text is string && d.text.size() >= 1 && d.text.size() <= max
+        && d.at is timestamp && d.at <= request.time + duration.value(1, 'd')
+        && d.expireAt is timestamp && d.expireAt <= d.at + duration.value(30, 'd');
+    }
+
+    // An overheard line may also carry what it was judged to be, and the programme's name.
+    function heardOk(d) {
+      return d.keys().hasOnly(['text', 'at', 'expireAt', 'kind', 'title']) && memoryOk({'text': d.text, 'at': d.at, 'expireAt': d.expireAt}, 500)
+        && d.get('kind', 'unsure') in ['tv', 'me', 'room', 'unsure']
+        && d.get('title', '') is string && d.get('title', '').size() <= 120;
+    }
+
     // ---- profile ----------------------------------------------------------------------------------------------------
 
     match /users/{uid} {
@@ -94,6 +108,21 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
 
       allow delete: if false;
+
+      // ---- Raven's memory -------------------------------------------------------------------------------------------
+      // What the person's own assistant overheard near their phone (text only), and the notes drawn from it. Private to
+      // that person: nobody else can read it, the admin included. Each entry says when it expires, at most 30 days on;
+      // the app and memory.html delete expired ones, and a TTL policy on expireAt covers an app nobody opens.
+
+      match /overheard/{id} {
+        allow read, delete: if isSelf(uid);
+        allow create, update: if isSelf(uid) && heardOk(request.resource.data);
+      }
+
+      match /insights/{id} {
+        allow read, delete: if isSelf(uid);
+        allow create, update: if isSelf(uid) && memoryOk(request.resource.data, 4000);
+      }
 
       // ---- robot build ----------------------------------------------------------------------------------------------
       // The parts chosen in the RAVEN-1 garage (screen-buddy-starter/web/js/rr-parts.js). Owner only. The part ids must look

@@ -1,6 +1,8 @@
 {
   "indexes": [],
   "fieldOverrides": [
+    { "collectionGroup": "overheard", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "insights", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
     {
       "collectionGroup": "characters",
       "fieldPath": "status",

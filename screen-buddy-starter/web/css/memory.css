@@ -1,0 +1,14 @@
+.memory { max-width: 760px; margin: 0 auto; padding: 24px 16px 80px; }
+.memory .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.memory select, .memory input[type=date] { padding: 8px; border-radius: 10px; border: 1px solid #ffffff33; background: #0a1029; color: inherit; font: inherit; color-scheme: dark; }
+.memory input[type=search] { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid #ffffff33; background: #ffffff0d; color: inherit; font: inherit; }
+.memory ul { list-style: none; padding: 0; }
+.memory li, .memory .note { display: flex; gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid #ffffff1f; }
+.memory time { flex: 0 0 9.5em; opacity: .65; font-size: .85em; }
+.memory .said { flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; }
+.memory .del { background: none; border: 0; color: inherit; opacity: .6; cursor: pointer; font: inherit; }
+[hidden] { display: none !important; }
+#media { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+#media figure { margin: 0; }
+#media img, #media video { width: 100%; border-radius: 10px; display: block; }
+#media figcaption { font-size: .85em; opacity: .8; padding: 4px 0; }

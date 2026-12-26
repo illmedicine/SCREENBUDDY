@@ -6,6 +6,7 @@ rules_version = '2';
 //                                             read it; they can add it once (video only, up to 100 MB) and never
 //                                             overwrite or delete it, so an existing buddy's video can't be swapped.
 //                                             The processing worker (Admin SDK) reads it and cleans up afterwards.
+//   users/{uid}/media/<time>.jpg|mp4        what a person asked their assistant to keep. Only they can see or delete it.
 //
 // Keep the size limit in step with VIDEO_FILE_MAX in screen-buddy-starter/web/js/library.js.
 service firebase.storage {
@@ -30,6 +31,15 @@ service firebase.storage {
         && file.matches('video[.][a-z0-9]{2,5}')
         && request.resource.size <= 300 * 1024 * 1024
         && request.resource.contentType.matches('video/.*');
+    }
+
+    // Photos and videos a person asked Raven to keep. Theirs alone; kept until they delete them.
+    match /users/{uid}/media/{file} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && ((file.matches('[0-9]{10,16}[.]jpg') && request.resource.contentType == 'image/jpeg' && request.resource.size <= 10 * 1024 * 1024)
+          || (file.matches('[0-9]{10,16}[.]mp4') && request.resource.contentType == 'video/mp4' && request.resource.size <= 200 * 1024 * 1024));
+      allow update: if false;
     }
 
     // Finished buddies (manifest.json, face.webp, strips, buddy.zip) that the worker publishes. Everyone can load them.

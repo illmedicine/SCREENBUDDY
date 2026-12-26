@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Screen Buddy: Raven's memory</title>
+  <meta name="theme-color" content="#0a1029">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/account.css">
+  <link rel="stylesheet" href="css/memory.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><img class="brand-mark" src="icons/icon-192.png" alt="" width="36" height="36"><span>Screen <b>Buddy</b></span></a>
+    <div id="account" class="account" hidden></div>
+  </header>
+
+  <main class="memory">
+    <h1>Raven's memory</h1>
+    <p>What your phone overheard in the last 30 days, as text. Only your Google account can see it. No audio is kept.</p>
+
+    <p id="status" role="status">Loading...</p>
+    <button id="signin" class="btn primary" type="button" hidden>Sign in with Google</button>
+
+    <div id="content" hidden>
+      <section aria-labelledby="media-h">
+        <h2 id="media-h">Saved photos and videos</h2>
+        <div id="media"></div>
+      </section>
+      <section aria-labelledby="ins-h">
+        <h2 id="ins-h">Insights</h2>
+        <div id="insights"></div>
+      </section>
+      <section aria-labelledby="heard-h">
+        <h2 id="heard-h">Heard</h2>
+        <div class="tools">
+          <input id="search" type="search" placeholder="Search what was said" aria-label="Search what was said">
+          <input id="day" type="date" aria-label="Day">
+          <select id="kind" aria-label="Kind">
+            <option value="">Everything</option>
+            <option value="tv">TV and streams</option>
+            <option value="me">My conversations</option>
+            <option value="room">Other people</option>
+          </select>
+          <button id="wipe" class="btn small ghost" type="button">Delete all</button>
+        </div>
+        <ul id="lines"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/account.js"></script>
+  <script type="module" src="js/memory.js"></script>
+</body>
+</html>

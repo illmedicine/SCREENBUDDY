@@ -119,6 +119,7 @@ async function start() {
       el('div', { className: 'acct-pop' },
         el('p', { className: 'acct-who' }, el('b', {}, profile?.displayName ?? ''), el('br'), el('span', {}, user.email ?? '')),
         el('a', { className: 'btn small primary', href: 'dashboard.html' }, 'My dashboard'),
+        el('a', { className: 'btn small', href: 'memory.html' }, "Raven's memory"),
         isAdmin(user) ? el('a', { className: 'btn small', href: 'admin.html' }, 'Admin') : '',
         form,
         message ? el('p', { className: 'acct-msg', role: 'status' }, message) : '',
